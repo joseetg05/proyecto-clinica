@@ -100,6 +100,58 @@ class ServicioCitas:
         self.guardar()
         return True, "Cita cancelada correctamente.", cita
 
+    def reprogramar(self, id_cita: int, nuevo_id_horario: int) -> tuple:
+        """Reprograma una cita a un nuevo slot, validando el nuevo slot antes de tocar el viejo"""
+        # Localizar la cita
+        cita = None
+        for c in self.citas:
+            if c.id_cita == id_cita:
+                cita = c
+                break
+
+        if cita is None:
+            return False, f"No se encontró una cita con id '{id_cita}'.", None
+
+        if cita.estado == "Cancelada":
+            return False, "No se puede reprogramar una cita cancelada.", None
+
+        # Validar el nuevo slot con la misma lógica de reservar (sin tocar nada aún)
+        nuevo_slot = self.serv_horarios.buscar_slot(nuevo_id_horario)
+        if nuevo_slot is None:
+            return False, f"No se encontró el slot con id '{nuevo_id_horario}'.", None
+
+        if nuevo_slot.codigo_medico != cita.codigo_medico:
+            return False, "El nuevo slot no pertenece al mismo médico.", None
+
+        valido, motivo = nuevo_slot.es_valido()
+        if not valido:
+            return False, f"El nuevo slot no es válido: {motivo}", None
+
+        if not nuevo_slot.disponible:
+            return False, "El nuevo slot ya está ocupado.", None
+
+        hoy = datetime.today().date()
+        fecha_nuevo = datetime.strptime(nuevo_slot.fecha, FORMATO_FECHA).date()
+        if fecha_nuevo < hoy:
+            return False, "No se puede reprogramar a una fecha pasada.", None
+        if fecha_nuevo > hoy + timedelta(days=MAX_DIAS_ANTICIPACION):
+            return False, f"No se puede reprogramar con más de {MAX_DIAS_ANTICIPACION} días de anticipación.", None
+
+        # Todo válido: liberar slot viejo, ocupar nuevo, actualizar cita
+        slot_viejo = self.serv_horarios.buscar_slot(cita.id_horario)
+        if slot_viejo is not None:
+            slot_viejo.cambiar_disponibilidad(True)
+
+        nuevo_slot.cambiar_disponibilidad(False)
+        self.serv_horarios.guardar()
+
+        cita.id_horario = nuevo_id_horario
+        cita.fecha = nuevo_slot.fecha
+        cita.hora = nuevo_slot.hora_inicio
+
+        self.guardar()
+        return True, "Cita reprogramada correctamente.", cita
+
     def guardar(self) -> None:
         """Persiste la lista de citas en el repositorio"""
         guardar_citas(self.citas)
