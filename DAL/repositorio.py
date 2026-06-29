@@ -1,0 +1,184 @@
+"""Repositorio por entidad: traduce entre objetos de dominio y archivos JSON"""
+
+import os
+from DAL.gestor import cargar_json, guardar_json
+from Entidades.paciente import Paciente
+from Entidades.medico import Medico
+from Entidades.especialidad import Especialidad
+from Entidades.horario import Horario
+from Entidades.cita import Cita
+
+# Rutas de los archivos JSON
+_RUTA_PACIENTES     = os.path.join("Datos", "pacientes.json")
+_RUTA_MEDICOS       = os.path.join("Datos", "medicos.json")
+_RUTA_ESPECIALIDADES = os.path.join("Datos", "especialidades.json")
+_RUTA_HORARIOS      = os.path.join("Datos", "horarios.json")
+_RUTA_CITAS         = os.path.join("Datos", "citas.json")
+
+
+# --- Pacientes ---
+
+def cargar_pacientes() -> list:
+    """Carga y retorna la lista de pacientes desde el JSON"""
+    datos = cargar_json(_RUTA_PACIENTES)
+    return [Paciente.from_dict(d) for d in datos]
+
+
+def guardar_pacientes(pacientes: list) -> None:
+    """Guarda la lista de pacientes en el JSON"""
+    guardar_json(_RUTA_PACIENTES, [p.to_dict() for p in pacientes])
+
+
+# --- Médicos ---
+# Nota: el JSON usa camelCase; se traduce a snake_case para la entidad y viceversa.
+
+def _medico_a_dict(m):
+    """Convierte un Medico al formato camelCase del JSON"""
+    return {
+        "codigo": m.codigo,
+        "identificacion": m.identificacion,
+        "nombre": m.nombre,
+        "apellido1": m.apellido1,
+        "apellido2": m.apellido2,
+        "telefonoPersonal": m.telefono,
+        "correoPersonal": m.correo,
+        "telefonoClinica": m.telefono_clinica,
+        "correoClinica": m.correo_clinica,
+        "especialidades": m.especialidades
+    }
+
+
+def _dict_a_medico(d):
+    """Crea un Medico desde el formato camelCase del JSON"""
+    return Medico(
+        codigo=d["codigo"],
+        identificacion=d["identificacion"],
+        nombre=d["nombre"],
+        apellido1=d["apellido1"],
+        apellido2=d.get("apellido2", ""),
+        telefono_personal=d["telefonoPersonal"],
+        correo_personal=d["correoPersonal"],
+        telefono_clinica=d["telefonoClinica"],
+        correo_clinica=d["correoClinica"],
+        especialidades=d.get("especialidades", [])
+    )
+
+
+def cargar_medicos() -> list:
+    """Carga y retorna la lista de médicos desde el JSON"""
+    datos = cargar_json(_RUTA_MEDICOS)
+    return [_dict_a_medico(d) for d in datos]
+
+
+def guardar_medicos(medicos: list) -> None:
+    """Guarda la lista de médicos en el JSON"""
+    guardar_json(_RUTA_MEDICOS, [_medico_a_dict(m) for m in medicos])
+
+
+# --- Especialidades ---
+# Nota: el JSON usa idEspecialidad (camelCase).
+
+def _especialidad_a_dict(e):
+    """Convierte una Especialidad al formato camelCase del JSON"""
+    return {
+        "idEspecialidad": e.id_especialidad,
+        "nombre": e.nombre
+    }
+
+
+def _dict_a_especialidad(d):
+    """Crea una Especialidad desde el formato camelCase del JSON"""
+    return Especialidad(
+        id_especialidad=d["idEspecialidad"],
+        nombre=d["nombre"]
+    )
+
+
+def cargar_especialidades() -> list:
+    """Carga y retorna la lista de especialidades desde el JSON"""
+    datos = cargar_json(_RUTA_ESPECIALIDADES)
+    return [_dict_a_especialidad(d) for d in datos]
+
+
+def guardar_especialidades(especialidades: list) -> None:
+    """Guarda la lista de especialidades en el JSON"""
+    guardar_json(_RUTA_ESPECIALIDADES, [_especialidad_a_dict(e) for e in especialidades])
+
+
+# --- Horarios ---
+# Nota: el JSON usa camelCase (idHorario, codigoMedico, horaInicio, horaFin).
+
+def _horario_a_dict(h):
+    """Convierte un Horario al formato camelCase del JSON"""
+    return {
+        "idHorario": h.id_horario,
+        "codigoMedico": h.codigo_medico,
+        "fecha": h.fecha,
+        "horaInicio": h.hora_inicio,
+        "horaFin": h.hora_fin,
+        "disponible": h.disponible
+    }
+
+
+def _dict_a_horario(d):
+    """Crea un Horario desde el formato camelCase del JSON"""
+    return Horario(
+        id_horario=d["idHorario"],
+        codigo_medico=d["codigoMedico"],
+        fecha=d["fecha"],
+        hora_inicio=d["horaInicio"],
+        hora_fin=d["horaFin"],
+        disponible=d.get("disponible", True)
+    )
+
+
+def cargar_horarios() -> list:
+    """Carga y retorna la lista de horarios desde el JSON"""
+    datos = cargar_json(_RUTA_HORARIOS)
+    return [_dict_a_horario(d) for d in datos]
+
+
+def guardar_horarios(horarios: list) -> None:
+    """Guarda la lista de horarios en el JSON"""
+    guardar_json(_RUTA_HORARIOS, [_horario_a_dict(h) for h in horarios])
+
+
+# --- Citas ---
+# Nota: el JSON usa camelCase (idCita, identificacionPaciente, codigoMedico, idHorario).
+# idHorario se incluye en citas.json para relacionar la cita con su slot.
+
+def _cita_a_dict(c):
+    """Convierte una Cita al formato camelCase del JSON"""
+    return {
+        "idCita": c.id_cita,
+        "identificacionPaciente": c.identificacion_paciente,
+        "codigoMedico": c.codigo_medico,
+        "idHorario": c.id_horario,
+        "fecha": c.fecha,
+        "hora": c.hora,
+        "estado": c.estado
+    }
+
+
+def _dict_a_cita(d):
+    """Crea una Cita desde el formato camelCase del JSON"""
+    return Cita(
+        id_cita=d["idCita"],
+        identificacion_paciente=d["identificacionPaciente"],
+        codigo_medico=d["codigoMedico"],
+        id_horario=d["idHorario"],
+        fecha=d["fecha"],
+        hora=d["hora"],
+        estado=d.get("estado", "Reservada")
+    )
+
+
+def cargar_citas() -> list:
+    """Carga y retorna la lista de citas desde el JSON"""
+    datos = cargar_json(_RUTA_CITAS)
+    return [_dict_a_cita(d) for d in datos]
+
+
+def guardar_citas(citas: list) -> None:
+    """Guarda la lista de citas en el JSON"""
+    guardar_json(_RUTA_CITAS, [_cita_a_dict(c) for c in citas])
