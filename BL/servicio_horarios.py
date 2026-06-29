@@ -70,6 +70,52 @@ class ServicioHorarios:
         self.guardar()
         return True, f"Se generaron {len(nuevos)} slot(s) correctamente.", nuevos
 
+    def marcar_no_disponible(self, codigo_medico: str, fecha: str,
+                             hora_inicio=None) -> tuple:
+        """Marca como no disponible un slot específico o todos los slots de una fecha.
+        Retorna cuántos slots fueron modificados"""
+        afectados = 0
+
+        for slot in self.horarios:
+            if slot.codigo_medico != codigo_medico or slot.fecha != fecha:
+                continue
+            if hora_inicio is not None and slot.hora_inicio != hora_inicio:
+                continue
+            if not slot.disponible:
+                continue
+            slot.cambiar_disponibilidad(False)
+            afectados += 1
+
+        if afectados == 0:
+            return False, "No se encontraron slots disponibles para modificar.", 0
+
+        self.guardar()
+        return True, f"Se marcaron {afectados} slot(s) como no disponible(s).", afectados
+
+    def slots_de_medico(self, codigo_medico: str, fecha=None) -> list:
+        """Retorna todos los slots de un médico, opcionalmente filtrados por fecha"""
+        return [
+            h for h in self.horarios
+            if h.codigo_medico == codigo_medico
+            and (fecha is None or h.fecha == fecha)
+        ]
+
+    def slots_disponibles(self, codigo_medico: str, fecha=None) -> list:
+        """Retorna los slots disponibles de un médico, opcionalmente filtrados por fecha"""
+        return [
+            h for h in self.horarios
+            if h.codigo_medico == codigo_medico
+            and h.disponible
+            and (fecha is None or h.fecha == fecha)
+        ]
+
+    def buscar_slot(self, id_horario: int):
+        """Retorna el slot con ese id o None si no existe"""
+        for h in self.horarios:
+            if h.id_horario == id_horario:
+                return h
+        return None
+
     def guardar(self) -> None:
         """Persiste la lista de horarios en el repositorio"""
         guardar_horarios(self.horarios)
