@@ -152,6 +152,29 @@ class ServicioCitas:
         self.guardar()
         return True, "Cita reprogramada correctamente.", cita
 
+    def buscar_por_paciente(self, identificacion: str) -> list:
+        """Retorna todas las citas del paciente con esa identificación"""
+        return [c for c in self.citas if c.identificacion_paciente == identificacion]
+
+    def buscar_por_medico(self, codigo: str) -> list:
+        """Retorna todas las citas del médico con ese código"""
+        return [c for c in self.citas if c.codigo_medico == codigo]
+
+    def buscar_por_fecha(self, fecha: str) -> list:
+        """Retorna todas las citas en esa fecha"""
+        return [c for c in self.citas if c.fecha == fecha]
+
+    def buscar_por_estado(self, estado: str) -> list:
+        """Retorna todas las citas con ese estado"""
+        return [c for c in self.citas if c.estado == estado]
+
+    def buscar_por_id(self, id_cita: int):
+        """Retorna la cita con ese id o None si no existe"""
+        for c in self.citas:
+            if c.id_cita == id_cita:
+                return c
+        return None
+
     def guardar(self) -> None:
         """Persiste la lista de citas en el repositorio"""
         guardar_citas(self.citas)
