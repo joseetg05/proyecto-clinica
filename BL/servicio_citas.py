@@ -75,6 +75,31 @@ class ServicioCitas:
         self.guardar()
         return True, "Cita reservada correctamente.", nueva_cita
 
+    def cancelar(self, id_cita: int) -> tuple:
+        """Cancela una cita y libera el slot asociado"""
+        cita = None
+        for c in self.citas:
+            if c.id_cita == id_cita:
+                cita = c
+                break
+
+        if cita is None:
+            return False, f"No se encontró una cita con id '{id_cita}'.", None
+
+        if cita.estado == "Cancelada":
+            return False, "La cita ya está cancelada.", None
+
+        cita.cambiar_estado("Cancelada")
+
+        # Liberar el slot asociado
+        slot = self.serv_horarios.buscar_slot(cita.id_horario)
+        if slot is not None:
+            slot.cambiar_disponibilidad(True)
+            self.serv_horarios.guardar()
+
+        self.guardar()
+        return True, "Cita cancelada correctamente.", cita
+
     def guardar(self) -> None:
         """Persiste la lista de citas en el repositorio"""
         guardar_citas(self.citas)
