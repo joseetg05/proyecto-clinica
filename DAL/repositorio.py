@@ -1,39 +1,47 @@
-"""Repositorio por entidad: traduce entre objetos de dominio y archivos JSON"""
+"""Repositorio por entidad: traduce entre objetos de dominio y las colecciones de MongoDB
+
+Pacientes, médicos, especialidades y horarios se guardan en MongoDB
+(ver Docs/diccionario-mongo.md). Las citas siguen en JSON porque según el
+diccionario corresponden a SQL Server.
+"""
 
 import os
 from DAL.gestor import cargar_json, guardar_json
+from DAL.mongo import cargar_documentos, guardar_documentos
 from Entidades.paciente import Paciente
 from Entidades.medico import Medico
 from Entidades.especialidad import Especialidad
 from Entidades.horario import Horario
 from Entidades.cita import Cita
 
-# Rutas de los archivos JSON
-_RUTA_PACIENTES     = os.path.join("Datos", "pacientes.json")
-_RUTA_MEDICOS       = os.path.join("Datos", "medicos.json")
-_RUTA_ESPECIALIDADES = os.path.join("Datos", "especialidades.json")
-_RUTA_HORARIOS      = os.path.join("Datos", "horarios.json")
-_RUTA_CITAS         = os.path.join("Datos", "citas.json")
+# Nombres de las colecciones en MongoDB
+_COL_PACIENTES      = "pacientes"
+_COL_MEDICOS        = "doctores"
+_COL_ESPECIALIDADES = "especialidades"
+_COL_HORARIOS       = "horarios"
+
+# Ruta del archivo JSON que todavía no está en base de datos
+_RUTA_CITAS = os.path.join("Datos", "citas.json")
 
 
 # --- Pacientes ---
 
 def cargar_pacientes() -> list:
-    """Carga y retorna la lista de pacientes desde el JSON"""
-    datos = cargar_json(_RUTA_PACIENTES)
+    """Carga y retorna la lista de pacientes desde MongoDB"""
+    datos = cargar_documentos(_COL_PACIENTES)
     return [Paciente.from_dict(d) for d in datos]
 
 
 def guardar_pacientes(pacientes: list) -> None:
-    """Guarda la lista de pacientes en el JSON"""
-    guardar_json(_RUTA_PACIENTES, [p.to_dict() for p in pacientes])
+    """Guarda la lista de pacientes en MongoDB"""
+    guardar_documentos(_COL_PACIENTES, [p.to_dict() for p in pacientes])
 
 
-# --- Médicos ---
-# Nota: el JSON usa camelCase; se traduce a snake_case para la entidad y viceversa.
+# --- Médicos (colección "doctores") ---
+# Nota: la colección usa camelCase; se traduce a snake_case para la entidad y viceversa.
 
 def _medico_a_dict(m):
-    """Convierte un Medico al formato camelCase del JSON"""
+    """Convierte un Medico al formato camelCase de la colección"""
     return {
         "codigo": m.codigo,
         "identificacion": m.identificacion,
@@ -49,7 +57,7 @@ def _medico_a_dict(m):
 
 
 def _dict_a_medico(d):
-    """Crea un Medico desde el formato camelCase del JSON"""
+    """Crea un Medico desde el formato camelCase de la colección"""
     return Medico(
         codigo=d["codigo"],
         identificacion=d["identificacion"],
@@ -65,21 +73,21 @@ def _dict_a_medico(d):
 
 
 def cargar_medicos() -> list:
-    """Carga y retorna la lista de médicos desde el JSON"""
-    datos = cargar_json(_RUTA_MEDICOS)
+    """Carga y retorna la lista de médicos desde MongoDB"""
+    datos = cargar_documentos(_COL_MEDICOS)
     return [_dict_a_medico(d) for d in datos]
 
 
 def guardar_medicos(medicos: list) -> None:
-    """Guarda la lista de médicos en el JSON"""
-    guardar_json(_RUTA_MEDICOS, [_medico_a_dict(m) for m in medicos])
+    """Guarda la lista de médicos en MongoDB"""
+    guardar_documentos(_COL_MEDICOS, [_medico_a_dict(m) for m in medicos])
 
 
 # --- Especialidades ---
-# Nota: el JSON usa idEspecialidad (camelCase).
+# Nota: la colección usa idEspecialidad (camelCase).
 
 def _especialidad_a_dict(e):
-    """Convierte una Especialidad al formato camelCase del JSON"""
+    """Convierte una Especialidad al formato camelCase de la colección"""
     return {
         "idEspecialidad": e.id_especialidad,
         "nombre": e.nombre
@@ -87,7 +95,7 @@ def _especialidad_a_dict(e):
 
 
 def _dict_a_especialidad(d):
-    """Crea una Especialidad desde el formato camelCase del JSON"""
+    """Crea una Especialidad desde el formato camelCase de la colección"""
     return Especialidad(
         id_especialidad=d["idEspecialidad"],
         nombre=d["nombre"]
@@ -95,21 +103,21 @@ def _dict_a_especialidad(d):
 
 
 def cargar_especialidades() -> list:
-    """Carga y retorna la lista de especialidades desde el JSON"""
-    datos = cargar_json(_RUTA_ESPECIALIDADES)
+    """Carga y retorna la lista de especialidades desde MongoDB"""
+    datos = cargar_documentos(_COL_ESPECIALIDADES)
     return [_dict_a_especialidad(d) for d in datos]
 
 
 def guardar_especialidades(especialidades: list) -> None:
-    """Guarda la lista de especialidades en el JSON"""
-    guardar_json(_RUTA_ESPECIALIDADES, [_especialidad_a_dict(e) for e in especialidades])
+    """Guarda la lista de especialidades en MongoDB"""
+    guardar_documentos(_COL_ESPECIALIDADES, [_especialidad_a_dict(e) for e in especialidades])
 
 
 # --- Horarios ---
-# Nota: el JSON usa camelCase (idHorario, codigoMedico, horaInicio, horaFin).
+# Nota: la colección usa camelCase (idHorario, codigoMedico, horaInicio, horaFin).
 
 def _horario_a_dict(h):
-    """Convierte un Horario al formato camelCase del JSON"""
+    """Convierte un Horario al formato camelCase de la colección"""
     return {
         "idHorario": h.id_horario,
         "codigoMedico": h.codigo_medico,
@@ -121,7 +129,7 @@ def _horario_a_dict(h):
 
 
 def _dict_a_horario(d):
-    """Crea un Horario desde el formato camelCase del JSON"""
+    """Crea un Horario desde el formato camelCase de la colección"""
     return Horario(
         id_horario=d["idHorario"],
         codigo_medico=d["codigoMedico"],
@@ -133,17 +141,17 @@ def _dict_a_horario(d):
 
 
 def cargar_horarios() -> list:
-    """Carga y retorna la lista de horarios desde el JSON"""
-    datos = cargar_json(_RUTA_HORARIOS)
+    """Carga y retorna la lista de horarios desde MongoDB"""
+    datos = cargar_documentos(_COL_HORARIOS)
     return [_dict_a_horario(d) for d in datos]
 
 
 def guardar_horarios(horarios: list) -> None:
-    """Guarda la lista de horarios en el JSON"""
-    guardar_json(_RUTA_HORARIOS, [_horario_a_dict(h) for h in horarios])
+    """Guarda la lista de horarios en MongoDB"""
+    guardar_documentos(_COL_HORARIOS, [_horario_a_dict(h) for h in horarios])
 
 
-# --- Citas ---
+# --- Citas (todavía en JSON, pendientes de SQL Server) ---
 # Nota: el JSON usa camelCase (idCita, identificacionPaciente, codigoMedico, idHorario).
 # idHorario se incluye en citas.json para relacionar la cita con su slot.
 

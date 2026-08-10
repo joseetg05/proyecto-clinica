@@ -16,9 +16,6 @@ datos/*.json
 .vscode/
 .idea/
 
-# Documentación interna (no subir)
-CLAUDE.md
-
 # Tests (solo uso local)
 test_*.py
 *_test.py
