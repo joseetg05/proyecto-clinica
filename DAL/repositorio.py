@@ -1,13 +1,14 @@
-"""Repositorio por entidad: traduce entre objetos de dominio y las colecciones de MongoDB
+"""Repositorio por entidad: traduce entre objetos de dominio y las bases de datos
 
 Pacientes, médicos, especialidades y horarios se guardan en MongoDB
-(ver Docs/diccionario-mongo.md). Las citas siguen en JSON porque según el
-diccionario corresponden a SQL Server.
+(ver Docs/diccionario-mongo.md). Las citas se guardan en SQL Server
+(ver Docs/diccionario-sql-server.md).
 """
 
-import os
-from DAL.gestor import cargar_json, guardar_json
+from typing import Optional
+
 from DAL.mongo import cargar_documentos, guardar_documentos
+from DAL.sqlserver import ejecutar_consulta, ejecutar_accion, ejecutar_insert_y_obtener_id
 from Entidades.paciente import Paciente
 from Entidades.medico import Medico
 from Entidades.especialidad import Especialidad
@@ -19,9 +20,6 @@ _COL_PACIENTES      = "pacientes"
 _COL_MEDICOS        = "doctores"
 _COL_ESPECIALIDADES = "especialidades"
 _COL_HORARIOS       = "horarios"
-
-# Ruta del archivo JSON que todavía no está en base de datos
-_RUTA_CITAS = os.path.join("Datos", "citas.json")
 
 
 # --- Pacientes ---
@@ -151,42 +149,67 @@ def guardar_horarios(horarios: list) -> None:
     guardar_documentos(_COL_HORARIOS, [_horario_a_dict(h) for h in horarios])
 
 
-# --- Citas (todavía en JSON, pendientes de SQL Server) ---
-# Nota: el JSON usa camelCase (idCita, identificacionPaciente, codigoMedico, idHorario).
-# idHorario se incluye en citas.json para relacionar la cita con su slot.
+# Citas (tabla Citas en SQL)
 
-def _cita_a_dict(c):
-    """Convierte una Cita al formato camelCase del JSON"""
-    return {
-        "idCita": c.id_cita,
-        "identificacionPaciente": c.identificacion_paciente,
-        "codigoMedico": c.codigo_medico,
-        "idHorario": c.id_horario,
-        "fecha": c.fecha,
-        "hora": c.hora,
-        "estado": c.estado
-    }
-
-
-def _dict_a_cita(d):
-    """Crea una Cita desde el formato camelCase del JSON"""
+def _dict_a_cita(fila: dict) -> Cita:
+    """Crea una Cita a partir de una fila (dict) devuelta por ejecutar_consulta"""
     return Cita(
-        id_cita=d["idCita"],
-        identificacion_paciente=d["identificacionPaciente"],
-        codigo_medico=d["codigoMedico"],
-        id_horario=d["idHorario"],
-        fecha=d["fecha"],
-        hora=d["hora"],
-        estado=d.get("estado", "Reservada")
+        id_cita=fila["idCita"],
+        identificacion_paciente=fila["identificacionPaciente"],
+        codigo_medico=fila["codigoMedico"],
+        id_horario=fila["idHorario"],
+        fecha=str(fila["fecha"]),
+        hora=str(fila["hora"]),
+        estado=fila["estado"]
     )
 
 
 def cargar_citas() -> list:
-    """Carga y retorna la lista de citas desde el JSON"""
-    datos = cargar_json(_RUTA_CITAS)
-    return [_dict_a_cita(d) for d in datos]
+    """Carga y retorna todas las citas desde SQL Server"""
+    filas = ejecutar_consulta(
+        "SELECT idCita, identificacionPaciente, codigoMedico, idHorario, fecha, hora, estado "
+        "FROM Citas"
+    )
+    return [_dict_a_cita(f) for f in filas]
+
+
+def obtener_cita_por_id(id_cita: int) -> Optional[Cita]:
+    """Retorna una cita por su id, o None si no existe"""
+    filas = ejecutar_consulta(
+        "SELECT idCita, identificacionPaciente, codigoMedico, idHorario, fecha, hora, estado "
+        "FROM Citas WHERE idCita = ?",
+        (id_cita,)
+    )
+    return _dict_a_cita(filas[0]) if filas else None
+
+
+def insertar_cita(cita: Cita) -> int:
+    """Inserta una nueva cita en SQL Server y retorna el idCita generado"""
+    nuevo_id = ejecutar_insert_y_obtener_id(
+        "INSERT INTO Citas (identificacionPaciente, codigoMedico, idHorario, fecha, hora, estado) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        (cita.identificacion_paciente, cita.codigo_medico, cita.id_horario,
+         cita.fecha, cita.hora, cita.estado)
+    )
+    cita.id_cita = nuevo_id
+    return nuevo_id
+
+
+def actualizar_cita(cita: Cita) -> None:
+    """Actualiza idHorario, fecha, hora y estado de una cita ya existente
+    (usado al cancelar o reprogramar)"""
+    ejecutar_accion(
+        "UPDATE Citas SET idHorario = ?, fecha = ?, hora = ?, estado = ? WHERE idCita = ?",
+        (cita.id_horario, cita.fecha, cita.hora, cita.estado, cita.id_cita)
+    )
 
 
 def guardar_citas(citas: list) -> None:
-    """Guarda la lista de citas en el JSON"""
-    guardar_json(_RUTA_CITAS, [_cita_a_dict(c) for c in citas])
+    """Guarda una lista de citas en SQL Server: inserta las que todavía no tienen id
+    (citas nuevas, id_cita en None) y actualiza las que ya existen. Se mantiene con este
+    nombre por compatibilidad con ServicioCitas, que trabaja con la lista completa en memoria."""
+    for c in citas:
+        if c.id_cita is None:
+            insertar_cita(c)
+        else:
+            actualizar_cita(c)
