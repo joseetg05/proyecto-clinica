@@ -14,6 +14,9 @@ from Entidades.medico import Medico
 from Entidades.especialidad import Especialidad
 from Entidades.horario import Horario
 from Entidades.cita import Cita
+from Entidades.servicio import Servicio
+from Entidades.factura import Factura
+from Entidades.detalle_factura import DetalleFactura
 
 # Nombres de las colecciones en MongoDB
 _COL_PACIENTES      = "pacientes"
@@ -213,3 +216,113 @@ def guardar_citas(citas: list) -> None:
             insertar_cita(c)
         else:
             actualizar_cita(c)
+
+# --- Servicios (tabla Servicios en SQL)
+
+def _dict_a_servicio(fila: dict) -> Servicio:
+    """Crea un Servicio a partir de una fila devuelta por ejecutar_consulta"""
+    return Servicio(
+        id_servicio=fila["idServicio"],
+        nombre=fila["nombre"],
+        precio=float(fila["precio"]),
+        descripcion=fila.get("descripcion", ""),
+        activo=bool(fila["activo"])
+    )
+
+
+def cargar_servicios() -> list:
+    """Carga y retorna todos los servicios activos e inactivos desde SQL"""
+    filas = ejecutar_consulta(
+        "SELECT idServicio, nombre, descripcion, precio, activo FROM Servicios"
+    )
+    return [_dict_a_servicio(f) for f in filas]
+
+
+def obtener_servicio_por_id(id_servicio: int) -> Optional[Servicio]:
+    """Retorna un servicio por su id, o None si no existe"""
+    filas = ejecutar_consulta(
+        "SELECT idServicio, nombre, descripcion, precio, activo FROM Servicios "
+        "WHERE idServicio = ?",
+        (id_servicio,)
+    )
+    return _dict_a_servicio(filas[0]) if filas else None
+
+# Facturas (tabla Facturas en SQL) 
+def _dict_a_factura(fila: dict) -> Factura:
+    """Crea una Factura a partir de una fila devuelta por ejecutar_consulta.
+    Se usa subtotal='crudo' porque impuesto y total se recalculan solos (@property)."""
+    return Factura(
+        id_factura=fila["idFactura"],
+        id_cita=fila["idCita"],
+        identificacion_paciente=fila["identificacionPaciente"],
+        subtotal=float(fila["subtotal"]),
+        estado=fila["estado"],
+        metodo_pago=fila.get("metodoPago")
+    )
+
+def insertar_factura(factura: Factura) -> int:
+    """Inserta una nueva factura y retorna el idFactura generado.
+    Se guarda subtotal, impuesto y total ya calculados."""
+    nuevo_id = ejecutar_insert_y_obtener_id(
+        "INSERT INTO Facturas (idCita, identificacionPaciente, subtotal, impuesto, total, estado, metodoPago) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (factura.id_cita, factura.identificacion_paciente, factura.subtotal,
+         factura.impuesto, factura.total, factura.estado, factura.metodo_pago)
+    )
+    factura.id_factura = nuevo_id
+    return nuevo_id
+
+
+def actualizar_factura(factura: Factura) -> None:
+    """Actualiza subtotal, impuesto, total, estado y método de pago de una factura existente
+    (se usa al marcarla como pagada)"""
+    ejecutar_accion(
+        "UPDATE Facturas SET subtotal = ?, impuesto = ?, total = ?, estado = ?, metodoPago = ? "
+        "WHERE idFactura = ?",
+        (factura.subtotal, factura.impuesto, factura.total, factura.estado,
+         factura.metodo_pago, factura.id_factura)
+    )
+
+def obtener_factura_por_cita(id_cita: int) -> Optional[Factura]:
+    """Retorna la factura asociada a una cita, o None si esa cita todavía no se ha facturado"""
+    filas = ejecutar_consulta(
+        "SELECT idFactura, idCita, identificacionPaciente, subtotal, impuesto, total, estado, metodoPago "
+        "FROM Facturas WHERE idCita = ?",
+        (id_cita,)
+    )
+    return _dict_a_factura(filas[0]) if filas else None
+
+
+# DetalleFactura (tabla DetalleFactura en SQL) 
+
+def _dict_a_detalle(fila: dict) -> DetalleFactura:
+    """Crea un DetalleFactura a partir de una fila devuelta por ejecutar_consulta"""
+    return DetalleFactura(
+        id_detalle=fila["idDetalle"],
+        id_factura=fila["idFactura"],
+        id_servicio=fila["idServicio"],
+        cantidad=fila["cantidad"],
+        precio_unitario=float(fila["precioUnitario"])
+    )
+
+
+def insertar_detalle_factura(detalle: DetalleFactura) -> int:
+    """Inserta una línea de detalle y retorna el idDetalle generado"""
+    nuevo_id = ejecutar_insert_y_obtener_id(
+        "INSERT INTO DetalleFactura (idFactura, idServicio, cantidad, precioUnitario, subtotalLinea) "
+        "VALUES (?, ?, ?, ?, ?)",
+        (detalle.id_factura, detalle.id_servicio, detalle.cantidad,
+         detalle.precio_unitario, detalle.subtotal_linea)
+    )
+    detalle.id_detalle = nuevo_id
+    return nuevo_id
+
+
+def obtener_detalles_por_factura(id_factura: int) -> list:
+    """Retorna todas las líneas de servicio que componen una factura"""
+    filas = ejecutar_consulta(
+        "SELECT idDetalle, idFactura, idServicio, cantidad, precioUnitario "
+        "FROM DetalleFactura WHERE idFactura = ?",
+        (id_factura,)
+    )
+    return [_dict_a_detalle(f) for f in filas]
