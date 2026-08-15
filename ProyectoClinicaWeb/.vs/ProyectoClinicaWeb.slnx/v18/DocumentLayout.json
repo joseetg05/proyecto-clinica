@@ -1,0 +1,147 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\ProyectoClinicaWeb\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{525B60F4-7918-46CF-AE17-74F9AE5140DE}|ProyectoClinicaWeb.csproj|d:\\users\\edgar\\desktop\\proyectofinalprograiii\\proyectoclinicaweb\\models\\serviciosfacturacion.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{525B60F4-7918-46CF-AE17-74F9AE5140DE}|ProyectoClinicaWeb.csproj|solutionrelative:models\\serviciosfacturacion.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{525B60F4-7918-46CF-AE17-74F9AE5140DE}|ProyectoClinicaWeb.csproj|d:\\users\\edgar\\desktop\\proyectofinalprograiii\\proyectoclinicaweb\\models\\cita.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{525B60F4-7918-46CF-AE17-74F9AE5140DE}|ProyectoClinicaWeb.csproj|solutionrelative:models\\cita.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{525B60F4-7918-46CF-AE17-74F9AE5140DE}|ProyectoClinicaWeb.csproj|d:\\users\\edgar\\desktop\\proyectofinalprograiii\\proyectoclinicaweb\\models\\horario.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{525B60F4-7918-46CF-AE17-74F9AE5140DE}|ProyectoClinicaWeb.csproj|solutionrelative:models\\horario.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{525B60F4-7918-46CF-AE17-74F9AE5140DE}|ProyectoClinicaWeb.csproj|d:\\users\\edgar\\desktop\\proyectofinalprograiii\\proyectoclinicaweb\\models\\especialidad.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{525B60F4-7918-46CF-AE17-74F9AE5140DE}|ProyectoClinicaWeb.csproj|solutionrelative:models\\especialidad.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{525B60F4-7918-46CF-AE17-74F9AE5140DE}|ProyectoClinicaWeb.csproj|d:\\users\\edgar\\desktop\\proyectofinalprograiii\\proyectoclinicaweb\\models\\medico.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{525B60F4-7918-46CF-AE17-74F9AE5140DE}|ProyectoClinicaWeb.csproj|solutionrelative:models\\medico.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{525B60F4-7918-46CF-AE17-74F9AE5140DE}|ProyectoClinicaWeb.csproj|d:\\users\\edgar\\desktop\\proyectofinalprograiii\\proyectoclinicaweb\\models\\paciente.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{525B60F4-7918-46CF-AE17-74F9AE5140DE}|ProyectoClinicaWeb.csproj|solutionrelative:models\\paciente.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{525B60F4-7918-46CF-AE17-74F9AE5140DE}|ProyectoClinicaWeb.csproj|d:\\users\\edgar\\desktop\\proyectofinalprograiii\\proyectoclinicaweb\\models\\usuario.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{525B60F4-7918-46CF-AE17-74F9AE5140DE}|ProyectoClinicaWeb.csproj|solutionrelative:models\\usuario.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 2,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{eefa5220-e298-11d0-8f78-00a0c9110057}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "ServiciosFacturacion.cs",
+              "DocumentMoniker": "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\ProyectoClinicaWeb\\Models\\ServiciosFacturacion.cs",
+              "RelativeDocumentMoniker": "Models\\ServiciosFacturacion.cs",
+              "ToolTip": "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\ProyectoClinicaWeb\\Models\\ServiciosFacturacion.cs",
+              "RelativeToolTip": "Models\\ServiciosFacturacion.cs",
+              "ViewState": "AgIAADQAAAAAAAAAAAAqwEsAAABCAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-08-15T13:46:02.724Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Cita.cs",
+              "DocumentMoniker": "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\ProyectoClinicaWeb\\Models\\Cita.cs",
+              "RelativeDocumentMoniker": "Models\\Cita.cs",
+              "ToolTip": "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\ProyectoClinicaWeb\\Models\\Cita.cs",
+              "RelativeToolTip": "Models\\Cita.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB4AAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-08-15T13:38:07.231Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Horario.cs",
+              "DocumentMoniker": "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\ProyectoClinicaWeb\\Models\\Horario.cs",
+              "RelativeDocumentMoniker": "Models\\Horario.cs",
+              "ToolTip": "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\ProyectoClinicaWeb\\Models\\Horario.cs",
+              "RelativeToolTip": "Models\\Horario.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-08-15T13:36:08.008Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "Especialidad.cs",
+              "DocumentMoniker": "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\ProyectoClinicaWeb\\Models\\Especialidad.cs",
+              "RelativeDocumentMoniker": "Models\\Especialidad.cs",
+              "ToolTip": "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\ProyectoClinicaWeb\\Models\\Especialidad.cs",
+              "RelativeToolTip": "Models\\Especialidad.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAA6AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-08-15T13:35:28.021Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "Medico.cs",
+              "DocumentMoniker": "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\ProyectoClinicaWeb\\Models\\Medico.cs",
+              "RelativeDocumentMoniker": "Models\\Medico.cs",
+              "ToolTip": "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\ProyectoClinicaWeb\\Models\\Medico.cs",
+              "RelativeToolTip": "Models\\Medico.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACQAAAA+AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-08-15T13:30:01.372Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "Paciente.cs",
+              "DocumentMoniker": "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\ProyectoClinicaWeb\\Models\\Paciente.cs",
+              "RelativeDocumentMoniker": "Models\\Paciente.cs",
+              "ToolTip": "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\ProyectoClinicaWeb\\Models\\Paciente.cs",
+              "RelativeToolTip": "Models\\Paciente.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACUAAABSAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-08-15T13:24:48.692Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "Usuario.cs",
+              "DocumentMoniker": "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\ProyectoClinicaWeb\\Models\\Usuario.cs",
+              "RelativeDocumentMoniker": "Models\\Usuario.cs",
+              "ToolTip": "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\ProyectoClinicaWeb\\Models\\Usuario.cs",
+              "RelativeToolTip": "Models\\Usuario.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-08-15T13:19:53.295Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
