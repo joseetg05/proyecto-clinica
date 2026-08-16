@@ -1,4 +1,4 @@
-"""Manejador de acciones de la API.
+"""Controlador de acciones de la API.
 
 Traduce cada acción recibida por el socket a una llamada a la capa BL
 y devuelve el resultado ya convertido a diccionarios listos para JSON.

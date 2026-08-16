@@ -11,7 +11,7 @@ import threading
 from API.protocolo import (
     recibir_mensaje, enviar_respuesta, leer_peticion, respuesta_error
 )
-from API.manejador import atender
+from API.controlador import atender
 
 # Datos del servidor (se pueden cambiar con variables de entorno)
 HOST = os.environ.get("API_HOST", "localhost")
