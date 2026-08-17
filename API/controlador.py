@@ -22,6 +22,7 @@ from BL.servicio_citas import ServicioCitas
 from BL.servicio_busquedas import ServicioBusquedas
 from BL.servicio_facturacion import ServicioFacturacion
 from API.protocolo import respuesta_ok, respuesta_error
+from BL.servicio_usuario import ServicioUsuarios 
 
 # Candado que serializa las operaciones de escritura y las de SQL Server
 _candado = threading.Lock()
@@ -38,6 +39,7 @@ class _Servicios:
         self.horarios = ServicioHorarios(self.medicos)
         self.pacientes = ServicioPacientes()
         self.busquedas = ServicioBusquedas(self.medicos, self.especialidades, self.horarios)
+        self.usuarios = ServicioUsuarios()
         self._citas = None
         self._facturacion = None
 
@@ -154,6 +156,27 @@ def _registrar_paciente(datos):
     """Registra un paciente nuevo"""
     servicios = _Servicios()
     return _resultado(servicios.pacientes.registrar(datos))
+
+def _login_cliente(datos):
+    """Valida el login de un cliente"""
+    servicios = _Servicios()
+    exito, mensaje, usuario = servicios.usuarios.login_cliente(
+        datos.get("usuario", ""), datos.get("contrasena", "")
+    )
+    if not exito:
+        return respuesta_error(mensaje)
+    return respuesta_ok(usuario.to_dict(), mensaje)
+
+
+def _login_empleado(datos):
+    """Valida el login de un empleado"""
+    servicios = _Servicios()
+    exito, mensaje, usuario = servicios.usuarios.login_empleado(
+        datos.get("usuario", ""), datos.get("contrasena", "")
+    )
+    if not exito:
+        return respuesta_error(mensaje)
+    return respuesta_ok(usuario.to_dict(), mensaje)
 
 
 def _modificar_paciente(datos):
@@ -342,6 +365,8 @@ ACCIONES = {
     "horarios_disponibles":   (_horarios_disponibles, False),
 
     # Escrituras en MongoDB
+    "login_cliente":          (_login_cliente, False),
+    "login_empleado":         (_login_empleado, False),
     "registrar_paciente":     (_registrar_paciente, True),
     "modificar_paciente":     (_modificar_paciente, True),
     "registrar_medico":       (_registrar_medico, True),

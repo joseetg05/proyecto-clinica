@@ -12,41 +12,57 @@ build_property.EntryPointFilePath =
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.RootNamespace = ProyectoClinicaWeb
 build_property.RootNamespace = ProyectoClinicaWeb
-build_property.ProjectDir = D:\Users\edgar\Desktop\ProyectoFinalPrograIII\ProyectoClinicaWeb\
+build_property.ProjectDir = D:\Users\edgar\Desktop\ProyectoFinalPrograIII\proyecto-clinica\ProyectoClinicaWeb\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.RazorLangVersion = 9.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
-build_property.MSBuildProjectDirectory = D:\Users\edgar\Desktop\ProyectoFinalPrograIII\ProyectoClinicaWeb
+build_property.MSBuildProjectDirectory = D:\Users\edgar\Desktop\ProyectoFinalPrograIII\proyecto-clinica\ProyectoClinicaWeb
 build_property._RazorSourceGeneratorDebug = 
 build_property.EffectiveAnalysisLevelStyle = 9.0
 build_property.EnableCodeStyleSeverity = 
 
-[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/ProyectoClinicaWeb/Views/Home/Index.cshtml]
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Account/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxMb2dpbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Account/Registro.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxSZWdpc3Ryby5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Cliente/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2xpZW50ZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Empleado/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbGVhZG9cSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Home/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/ProyectoClinicaWeb/Views/Home/Privacy.cshtml]
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Home/Privacy.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/ProyectoClinicaWeb/Views/Shared/Error.cshtml]
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Shared/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/ProyectoClinicaWeb/Views/Shared/_ValidationScriptsPartial.cshtml]
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/ProyectoClinicaWeb/Views/_ViewImports.cshtml]
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/_ViewImports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/ProyectoClinicaWeb/Views/_ViewStart.cshtml]
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/_ViewStart.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/ProyectoClinicaWeb/Views/Shared/_Layout.cshtml]
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Shared/_Layout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = b-n3foz0lk0e
