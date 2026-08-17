@@ -13,7 +13,8 @@ ARCHIVOS = [
     ("pacientes.json", "pacientes"),
     ("medicos.json", "doctores"),
     ("especialidades.json", "especialidades"),
-    ("horarios.json", "horarios")
+    ("horarios.json", "horarios"),
+    ("usuarios.json", "usuarios")
 ]
 
 

@@ -17,6 +17,7 @@ from Entidades.cita import Cita
 from Entidades.servicio import Servicio
 from Entidades.factura import Factura
 from Entidades.detalle_factura import DetalleFactura
+from Entidades.usuario import Usuario
 
 # Nombres de las colecciones en MongoDB
 _COL_PACIENTES      = "pacientes"
@@ -326,3 +327,18 @@ def obtener_detalles_por_factura(id_factura: int) -> list:
         (id_factura,)
     )
     return [_dict_a_detalle(f) for f in filas]
+
+# --- Usuarios (colección "usuarios" en MongoDB) ---
+
+_COL_USUARIOS = "usuarios"
+
+
+def cargar_usuarios() -> list:
+    """Carga y retorna la lista de usuarios desde MongoDB"""
+    datos = cargar_documentos(_COL_USUARIOS)
+    return [Usuario.from_dict(d) for d in datos]
+
+
+def guardar_usuarios(usuarios: list) -> None:
+    """Guarda la lista de usuarios en MongoDB"""
+    guardar_documentos(_COL_USUARIOS, [u.to_dict() for u in usuarios])

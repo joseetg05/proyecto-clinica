@@ -1,0 +1,48 @@
+﻿@model ProyectoClinicaWeb.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <h2 class="mb-4">Iniciar sesión</h2>
+
+        @* Muestra errores generales (usuario/contraseña incorrectos, cuenta inactiva, etc.) *@
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <form asp-action="Login" method="post">
+            <div class="mb-3">
+                <label class="form-label">Tipo de usuario</label>
+                <div>
+                    <label class="me-3">
+                        <input type="radio" asp-for="TipoUsuario" value="Cliente" checked /> Cliente
+                    </label>
+                    <label>
+                        <input type="radio" asp-for="TipoUsuario" value="Empleado" /> Empleado
+                    </label>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Identificacion" class="form-label"></label>
+                <input asp-for="Identificacion" class="form-control" />
+                <span asp-validation-for="Identificacion" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Contrasena" class="form-label"></label>
+                <input asp-for="Contrasena" class="form-control" />
+                <span asp-validation-for="Contrasena" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Ingresar</button>
+            <a asp-action="Registro" class="btn btn-link">¿No tiene cuenta? Regístrese aquí</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

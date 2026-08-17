@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\ProyectoClinicaWeb\\ProyectoClinicaWeb.csproj": {}
+    "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\proyecto-clinica\\ProyectoClinicaWeb\\ProyectoClinicaWeb.csproj": {}
   },
   "projects": {
-    "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\ProyectoClinicaWeb\\ProyectoClinicaWeb.csproj": {
+    "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\proyecto-clinica\\ProyectoClinicaWeb\\ProyectoClinicaWeb.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\ProyectoClinicaWeb\\ProyectoClinicaWeb.csproj",
+        "projectUniqueName": "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\proyecto-clinica\\ProyectoClinicaWeb\\ProyectoClinicaWeb.csproj",
         "projectName": "ProyectoClinicaWeb",
-        "projectPath": "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\ProyectoClinicaWeb\\ProyectoClinicaWeb.csproj",
+        "projectPath": "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\proyecto-clinica\\ProyectoClinicaWeb\\ProyectoClinicaWeb.csproj",
         "packagesPath": "C:\\Users\\edgar\\.nuget\\packages\\",
-        "outputPath": "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\ProyectoClinicaWeb\\obj\\",
+        "outputPath": "D:\\Users\\edgar\\Desktop\\ProyectoFinalPrograIII\\proyecto-clinica\\ProyectoClinicaWeb\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
