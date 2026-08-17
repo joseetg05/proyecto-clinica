@@ -1,0 +1,41 @@
+﻿@model ProyectoClinicaWeb.Controllers.FacturaConDetalle
+@{
+    ViewData["Title"] = "Factura";
+}
+
+<h2 class="mt-4">Factura</h2>
+
+<table class="table mt-3">
+    <thead><tr><th>Servicio</th><th>Cantidad</th><th>Precio unitario</th><th>Subtotal</th></tr></thead>
+    <tbody>
+        @foreach (var d in Model.Detalles)
+        {
+            <tr>
+                <td>@d.IdServicio</td>
+                <td>@d.Cantidad</td>
+                <td>₡@d.PrecioUnitario.ToString("N2")</td>
+                <td>₡@d.SubtotalLinea.ToString("N2")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div class="text-end">
+    <p>Subtotal: ₡@Model.Factura.Subtotal.ToString("N2")</p>
+    <p>IVA: ₡@Model.Factura.Impuesto.ToString("N2")</p>
+    <h4>Total: ₡@Model.Factura.Total.ToString("N2")</h4>
+    <p>Estado: <strong>@Model.Factura.Estado</strong></p>
+</div>
+
+@if (Model.Factura.Estado == "Pendiente")
+{
+    <form asp-action="Pagar" method="post">
+        <input type="hidden" name="idCita" value="@Model.Factura.IdCita" />
+        <select name="metodoPago" class="form-select w-25 d-inline">
+            <option value="Efectivo">Efectivo</option>
+            <option value="Tarjeta">Tarjeta</option>
+            <option value="Sinpe">Sinpe</option>
+        </select>
+        <button type="submit" class="btn btn-success">Pagar</button>
+    </form>
+}

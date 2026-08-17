@@ -1,0 +1,29 @@
+﻿@model List<ProyectoClinicaWeb.Models.Servicio>
+@{
+    ViewData["Title"] = "Cobrar cita";
+}
+
+<h2 class="mt-4">Registrar servicios de la cita #@ViewBag.IdCita</h2>
+
+<form asp-action="GenerarFactura" method="post">
+    <input type="hidden" name="idCita" value="@ViewBag.IdCita" />
+    <table class="table mt-3">
+        <thead><tr><th>Servicio</th><th>Precio</th><th>Cantidad</th></tr></thead>
+        <tbody>
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                <tr>
+                    <td>
+                        @Model[i].Nombre
+                        <input type="hidden" name="lineas[@i].IdServicio" value="@Model[i].IdServicio" />
+                    </td>
+                    <td>₡@Model[i].Precio.ToString("N2")</td>
+                    <td>
+                        <input type="number" name="lineas[@i].Cantidad" value="0" min="0" class="form-control" style="width: 80px" />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <button type="submit" class="btn btn-primary">Generar factura</button>
+</form>

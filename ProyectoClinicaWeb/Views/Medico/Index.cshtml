@@ -1,0 +1,21 @@
+﻿@model List<ProyectoClinicaWeb.Models.Especialidad>
+@{
+    ViewData["Title"] = "Especialidades";
+}
+
+<h2 class="mt-4">Elija una especialidad</h2>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No hay especialidades registradas todavía.</p>
+}
+
+<div class="list-group mt-3">
+    @foreach (var especialidad in Model)
+    {
+        <a asp-action="PorEspecialidad" asp-route-id="@especialidad.IdEspecialidad"
+           class="list-group-item list-group-item-action">
+            @especialidad.Nombre
+        </a>
+    }
+</div>

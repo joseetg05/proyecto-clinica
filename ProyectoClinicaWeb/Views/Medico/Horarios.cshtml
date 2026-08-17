@@ -1,0 +1,39 @@
+﻿@model List<ProyectoClinicaWeb.Models.Horario>
+@{
+    ViewData["Title"] = "Disponibilidad";
+}
+
+<h2 class="mt-4">Horarios disponibles</h2>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No hay horarios disponibles para este médico en este momento.</p>
+}
+
+<table class="table mt-3">
+    <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Hora inicio</th>
+            <th>Hora fin</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var slot in Model)
+        {
+            <tr>
+                <td>@slot.Fecha</td>
+                <td>@slot.HoraInicio</td>
+                <td>@slot.HoraFin</td>
+                <td>
+                    <form asp-controller="Cita" asp-action="Agendar" method="post" class="d-inline">
+                        <input type="hidden" name="CodigoMedico" value="@ViewBag.CodigoMedico" />
+                        <input type="hidden" name="IdHorario" value="@slot.IdHorario" />
+                        <button type="submit" class="btn btn-success btn-sm">Agendar</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
