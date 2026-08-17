@@ -1,6 +1,7 @@
-﻿using ProyectoClinicaWeb.Servicios;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using ProyectoClinicaWeb.Models;
+using ProyectoClinicaWeb.Servicios;
+using System.Text.Json;
 
 namespace ProyectoClinicaWeb.Controllers
 {
@@ -43,6 +44,12 @@ namespace ProyectoClinicaWeb.Controllers
                 ModelState.AddModelError(string.Empty, respuesta.Mensaje);
                 return View(modelo);
             }
+            var referencia = respuesta.Datos.TryGetProperty("referencia", out var propReferencia)
+            && propReferencia.ValueKind == JsonValueKind.String
+            ? propReferencia.GetString()
+            : null;
+
+            HttpContext.Session.SetString("Referencia", referencia ?? string.Empty);
 
             // Login exitoso: se guarda en sesión quién entró y con qué rol
             HttpContext.Session.SetString("Identificacion", modelo.Identificacion);

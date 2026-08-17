@@ -1,0 +1,29 @@
+﻿@model List<ProyectoClinicaWeb.Models.Horario>
+@{
+    ViewData["Title"] = "Reprogramar cita";
+}
+
+<h2 class="mt-4">Elegir un nuevo horario</h2>
+
+<table class="table mt-3">
+    <thead>
+        <tr><th>Fecha</th><th>Hora inicio</th><th>Hora fin</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var slot in Model)
+        {
+            <tr>
+                <td>@slot.Fecha</td>
+                <td>@slot.HoraInicio</td>
+                <td>@slot.HoraFin</td>
+                <td>
+                    <form asp-action="Reprogramar" method="post" class="d-inline">
+                        <input type="hidden" name="IdCita" value="@ViewBag.IdCita" />
+                        <input type="hidden" name="IdHorario" value="@slot.IdHorario" />
+                        <button type="submit" class="btn btn-success btn-sm">Elegir</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -16,5 +16,13 @@ namespace ProyectoClinicaWeb.Models
 
         [JsonIgnore]
         public bool FueExitoso => Ok;
+
+        // Convierte "Datos" al tipo verdadero que se espera (lista de médicos, una factura, etc.)
+        public T? Leer<T>()
+        {
+            if (Datos.ValueKind == JsonValueKind.Undefined || Datos.ValueKind == JsonValueKind.Null)
+                return default;
+            return JsonSerializer.Deserialize<T>(Datos.GetRawText());
+        }
     }
 }

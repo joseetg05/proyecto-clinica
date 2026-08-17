@@ -31,6 +31,14 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxSZWdpc3Ryby5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Cita/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2l0YVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Cita/Reprogramar.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2l0YVxSZXByb2dyYW1hci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Cliente/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2xpZW50ZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
@@ -39,12 +47,32 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbGVhZG9cSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Facturacion/Cobrar.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRmFjdHVyYWNpb25cQ29icmFyLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Facturacion/VerFactura.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRmFjdHVyYWNpb25cVmVyRmFjdHVyYS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Home/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Home/Privacy.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Medico/Horarios.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVkaWNvXEhvcmFyaW9zLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Medico/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVkaWNvXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Medico/PorEspecialidad.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVkaWNvXFBvckVzcGVjaWFsaWRhZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Shared/Error.cshtml]

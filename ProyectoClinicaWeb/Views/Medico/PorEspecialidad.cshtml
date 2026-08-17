@@ -1,0 +1,30 @@
+﻿@model List<ProyectoClinicaWeb.Models.Medico>
+@{
+    ViewData["Title"] = "Médicos";
+}
+
+<h2 class="mt-4">Médicos disponibles</h2>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No hay médicos registrados en esta especialidad.</p>
+}
+
+<div class="row mt-3">
+    @foreach (var medico in Model)
+    {
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">@medico.NombreCompleto</h5>
+                    <p class="card-text text-muted">@medico.CorreoClinica</p>
+                    <a asp-action="Horarios" asp-route-codigo="@medico.Codigo" class="btn btn-primary btn-sm">
+                        Ver disponibilidad
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<a asp-action="Index" class="btn btn-link">← Volver a especialidades</a>
