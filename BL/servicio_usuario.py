@@ -1,6 +1,7 @@
 """Servicio de lógica de para autenticación de usuarios"""
 
-from DAL.repositorio import cargar_usuarios
+from Entidades.usuario import Usuario, ROLES_VALIDOS
+from DAL.repositorio import cargar_usuarios, guardar_usuarios
 
 
 class ServicioUsuarios:
@@ -41,3 +42,108 @@ class ServicioUsuarios:
         """Valida el login de un empleado (solo empleados activos, cualquier
         rol distinto de Cliente: Administrador, Recepcionista o Medico)"""
         return self._validar_login(nombre_usuario, contrasena, "Empleado")
+
+    # --- CRUD de cuentas ---
+
+    def listar(self, incluir_inactivos=False) -> list:
+        """Retorna los usuarios. Por defecto solo los activos"""
+        if incluir_inactivos:
+            return self.usuarios
+        return [u for u in self.usuarios if u.activo]
+
+    def obtener(self, nombre_usuario: str):
+        """Retorna el usuario con ese nombre o None si no existe"""
+        return self.indice.get(nombre_usuario)
+
+    def registrar(self, datos: dict) -> tuple:
+        """Registra una cuenta nueva"""
+        nombre_usuario = datos.get("usuario", "")
+
+        if nombre_usuario in self.indice:
+            return False, f"Ya existe un usuario con el nombre '{nombre_usuario}'.", None
+
+        try:
+            nuevo = Usuario(
+                usuario=nombre_usuario,
+                contrasena=datos.get("contrasena", ""),
+                rol=datos.get("rol", ""),
+                referencia=datos.get("referencia"),
+                activo=datos.get("activo", True)
+            )
+        except ValueError as e:
+            return False, str(e), None
+
+        self.usuarios.append(nuevo)
+        self.indice[nuevo.usuario] = nuevo
+        self.guardar()
+        return True, "Usuario registrado correctamente.", nuevo
+
+    def modificar(self, nombre_usuario: str, cambios: dict) -> tuple:
+        """Modifica la contraseña, el rol o la referencia de una cuenta.
+        El nombre de usuario no se puede cambiar porque es la llave"""
+        usuario = self.indice.get(nombre_usuario)
+        if usuario is None:
+            return False, f"No se encontró un usuario con el nombre '{nombre_usuario}'.", None
+
+        rol = cambios.get("rol", usuario.rol)
+        if rol not in ROLES_VALIDOS:
+            return False, f"Rol inválido. Debe ser uno de: {ROLES_VALIDOS}.", None
+
+        contrasena = cambios.get("contrasena", usuario.contrasena)
+        if not contrasena or not contrasena.strip():
+            return False, "La contraseña es obligatoria.", None
+
+        usuario.contrasena = contrasena
+        usuario.rol = rol
+        usuario.referencia = cambios.get("referencia", usuario.referencia)
+
+        self.guardar()
+        return True, "Usuario modificado correctamente.", usuario
+
+    def eliminar(self, nombre_usuario: str) -> tuple:
+        """Elimina una cuenta de forma lógica: la desactiva.
+        Una cuenta inactiva no puede iniciar sesión"""
+        usuario = self.indice.get(nombre_usuario)
+        if usuario is None:
+            return False, f"No se encontró un usuario con el nombre '{nombre_usuario}'.", None
+
+        if not usuario.activo:
+            return False, "El usuario ya está eliminado.", None
+
+        usuario.activo = False
+        self.guardar()
+        return True, "Usuario eliminado correctamente.", usuario
+
+    def reactivar(self, nombre_usuario: str) -> tuple:
+        """Vuelve a activar una cuenta eliminada"""
+        usuario = self.indice.get(nombre_usuario)
+        if usuario is None:
+            return False, f"No se encontró un usuario con el nombre '{nombre_usuario}'.", None
+
+        if usuario.activo:
+            return False, "El usuario ya está activo.", None
+
+        usuario.activo = True
+        self.guardar()
+        return True, "Usuario reactivado correctamente.", usuario
+
+    def cambiar_contrasena(self, nombre_usuario: str, contrasena_actual: str,
+                           contrasena_nueva: str) -> tuple:
+        """Cambia la contraseña validando primero la actual"""
+        usuario = self.indice.get(nombre_usuario)
+        if usuario is None:
+            return False, "Usuario o contraseña incorrectos.", None
+
+        if usuario.contrasena != contrasena_actual:
+            return False, "Usuario o contraseña incorrectos.", None
+
+        if not contrasena_nueva or not contrasena_nueva.strip():
+            return False, "La contraseña nueva es obligatoria.", None
+
+        usuario.contrasena = contrasena_nueva
+        self.guardar()
+        return True, "Contraseña actualizada correctamente.", usuario
+
+    def guardar(self) -> None:
+        """Persiste la lista de usuarios en el repositorio"""
+        guardar_usuarios(self.usuarios)

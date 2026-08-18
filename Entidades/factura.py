@@ -50,6 +50,12 @@ class Factura:
         self.estado = "Pagada"
         self.metodo_pago = metodo_pago
 
+    def marcar_anulada(self):
+        """Anula la factura. Una factura anulada ya no se puede pagar"""
+        if self.estado == "Pagada":
+            raise ValueError("No se puede anular una factura que ya fue pagada.")
+        self.estado = "Anulada"
+
     def to_dict(self) -> dict:
         """Convierte la factura a diccionario, incluyendo los montos calculados"""
         return {

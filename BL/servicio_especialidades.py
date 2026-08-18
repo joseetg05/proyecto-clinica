@@ -15,7 +15,9 @@ class ServicioEspecialidades:
     def _nombre_duplicado(self, nombre: str) -> bool:
         """Verifica si ya existe una especialidad con el mismo nombre (case-insensitive)"""
         nombre_normalizado = nombre.strip().lower()
-        return any(e.nombre.strip().lower() == nombre_normalizado for e in self.especialidades)
+        # Solo cuentan las activas: el nombre de una eliminada se puede reutilizar
+        return any(e.nombre.strip().lower() == nombre_normalizado
+                   for e in self.especialidades if e.activo)
 
     def registrar(self, nombre: str) -> tuple:
         """Registra una nueva especialidad con id autogenerado"""
@@ -44,7 +46,7 @@ class ServicioEspecialidades:
             return False, f"Ya existe una especialidad con el nombre '{nombre.strip()}'.", None
 
         try:
-            actualizada = Especialidad(id_especialidad, nombre)
+            actualizada = Especialidad(id_especialidad, nombre, especialidad.activo)
         except ValueError as e:
             return False, str(e), None
 
@@ -54,13 +56,47 @@ class ServicioEspecialidades:
         self.guardar()
         return True, "Especialidad modificada correctamente.", actualizada
 
-    def listar(self) -> list:
-        """Retorna la lista de todas las especialidades"""
-        return self.especialidades
+    def listar(self, incluir_inactivos=False) -> list:
+        """Retorna las especialidades. Por defecto solo las activas"""
+        if incluir_inactivos:
+            return self.especialidades
+        return [e for e in self.especialidades if e.activo]
+
+    def obtener(self, id_especialidad: int):
+        """Retorna la especialidad con ese id o None si no existe"""
+        return self.indice.get(id_especialidad)
+
+    def eliminar(self, id_especialidad: int) -> tuple:
+        """Elimina una especialidad de forma lógica: la marca como inactiva"""
+        especialidad = self.indice.get(id_especialidad)
+        if especialidad is None:
+            return False, f"No se encontró una especialidad con id '{id_especialidad}'.", None
+
+        if not especialidad.activo:
+            return False, "La especialidad ya está eliminada.", None
+
+        especialidad.activo = False
+        self.guardar()
+        return True, "Especialidad eliminada correctamente.", especialidad
+
+    def reactivar(self, id_especialidad: int) -> tuple:
+        """Vuelve a activar una especialidad eliminada"""
+        especialidad = self.indice.get(id_especialidad)
+        if especialidad is None:
+            return False, f"No se encontró una especialidad con id '{id_especialidad}'.", None
+
+        if especialidad.activo:
+            return False, "La especialidad ya está activa.", None
+
+        especialidad.activo = True
+        self.guardar()
+        return True, "Especialidad reactivada correctamente.", especialidad
 
     def existe(self, id_especialidad: int) -> bool:
-        """Verifica si existe una especialidad con el id dado"""
-        return id_especialidad in self.indice
+        """Verifica si existe una especialidad activa con el id dado.
+        Una especialidad eliminada no se puede asignar a un médico"""
+        especialidad = self.indice.get(id_especialidad)
+        return especialidad is not None and especialidad.activo
 
     def guardar(self) -> None:
         """Persiste la lista de especialidades en el repositorio"""

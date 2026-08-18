@@ -72,7 +72,8 @@ class ServicioMedicos:
                 correo_personal=cambios.get("correo_personal", medico.correo),
                 telefono_clinica=cambios.get("telefono_clinica", medico.telefono_clinica),
                 correo_clinica=cambios.get("correo_clinica", medico.correo_clinica),
-                especialidades=cambios.get("especialidades", medico.especialidades)
+                especialidades=cambios.get("especialidades", medico.especialidades),
+                activo=medico.activo
             )
         except ValueError as e:
             return False, str(e), None
@@ -98,6 +99,38 @@ class ServicioMedicos:
 
         self.guardar()
         return True, "Especialidades asignadas correctamente.", medico
+
+    def listar(self, incluir_inactivos=False) -> list:
+        """Retorna los médicos. Por defecto solo los activos"""
+        if incluir_inactivos:
+            return self.medicos
+        return [m for m in self.medicos if m.activo]
+
+    def eliminar(self, codigo: str) -> tuple:
+        """Elimina un médico de forma lógica: lo marca como inactivo"""
+        medico = self.indice.get(codigo)
+        if medico is None:
+            return False, f"No se encontró un médico con código '{codigo}'.", None
+
+        if not medico.activo:
+            return False, "El médico ya está eliminado.", None
+
+        medico.activo = False
+        self.guardar()
+        return True, "Médico eliminado correctamente.", medico
+
+    def reactivar(self, codigo: str) -> tuple:
+        """Vuelve a activar un médico eliminado"""
+        medico = self.indice.get(codigo)
+        if medico is None:
+            return False, f"No se encontró un médico con código '{codigo}'.", None
+
+        if medico.activo:
+            return False, "El médico ya está activo.", None
+
+        medico.activo = True
+        self.guardar()
+        return True, "Médico reactivado correctamente.", medico
 
     def buscar_por_codigo(self, codigo: str):
         """Retorna el médico con ese código o None si no existe"""

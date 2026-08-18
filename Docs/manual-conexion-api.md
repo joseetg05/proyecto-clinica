@@ -266,6 +266,34 @@ Cancelar libera el slot. Reprogramar solo acepta un slot del mismo médico.
 
 Una cita solo se factura una vez, y no se puede facturar una cita cancelada.
 
+### Eliminar algo
+
+Nada se borra de verdad: se marca como inactivo. Cada `eliminar_*` tiene su
+`reactivar_*`.
+
+```json
+{"accion": "eliminar_paciente", "datos": {"identificacion": "102340567"}}
+{"accion": "reactivar_paciente", "datos": {"identificacion": "102340567"}}
+```
+
+Los listados esconden los eliminados. Para verlos:
+
+```json
+{"accion": "listar_pacientes", "datos": {"incluir_inactivos": true}}
+```
+
+### Administrar cuentas
+
+```json
+{"accion": "registrar_usuario", "datos": {"usuario": "recepcion1", "contrasena": "1234", "rol": "Recepcionista"}}
+{"accion": "login_empleado", "datos": {"usuario": "recepcion1", "contrasena": "1234"}}
+{"accion": "cambiar_contrasena", "datos": {"usuario": "recepcion1", "contrasena_actual": "1234", "contrasena_nueva": "5678"}}
+```
+
+Los roles válidos son `Cliente`, `Administrador`, `Recepcionista` y `Medico`.
+Las respuestas nunca incluyen la contraseña. Una cuenta eliminada no puede
+iniciar sesión.
+
 ### Abrir agenda de un médico
 
 ```json

@@ -51,7 +51,8 @@ db.createCollection("especialidades", {
             required: ["idEspecialidad", "nombre"],
             properties: {
                 idEspecialidad: { bsonType: "int" },
-                nombre:         { bsonType: "string" }
+                nombre:         { bsonType: "string" },
+                activo:         { bsonType: "bool" }
             }
         }
     }
@@ -78,7 +79,8 @@ db.createCollection("pacientes", {
                 telefono:       { bsonType: "string" },
                 correo:         { bsonType: "string" },
                 padecimientos:  { bsonType: "array", items: { bsonType: "string" } },
-                tratamientos:   { bsonType: "array", items: { bsonType: "string" } }
+                tratamientos:   { bsonType: "array", items: { bsonType: "string" } },
+                activo:         { bsonType: "bool" }
             }
         }
     }
@@ -108,7 +110,8 @@ db.createCollection("doctores", {
                 correoPersonal:   { bsonType: "string" },
                 telefonoClinica:  { bsonType: "string" },
                 correoClinica:    { bsonType: "string" },
-                especialidades:   { bsonType: "array", items: { bsonType: "int" } }
+                especialidades:   { bsonType: "array", items: { bsonType: "int" } },
+                activo:           { bsonType: "bool" }
             }
         }
     }
@@ -134,7 +137,8 @@ db.createCollection("horarios", {
                 fecha:        { bsonType: ["date", "string"] },
                 horaInicio:   { bsonType: "string" },
                 horaFin:      { bsonType: "string" },
-                disponible:   { bsonType: "bool" }
+                disponible:   { bsonType: "bool" },
+                activo:       { bsonType: "bool" }
             }
         }
     }
@@ -156,8 +160,8 @@ db.createCollection("usuarios", {
             properties: {
                 usuario:    { bsonType: "string" },
                 contrasena: { bsonType: "string" },
-                rol:        { enum: ["Administrador", "Recepcionista", "Medico"] },
-                referencia: { bsonType: "string" },
+                rol:        { enum: ["Cliente", "Administrador", "Recepcionista", "Medico"] },
+                referencia: { bsonType: ["string", "null"] },   // null cuando la cuenta no apunta a nadie
                 activo:     { bsonType: "bool" }
             }
         }

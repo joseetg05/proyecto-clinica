@@ -22,6 +22,10 @@ class ServicioBusquedas:
         resultados = []
 
         for medico in self.serv_medicos.medicos:
+            # Los médicos eliminados no aparecen en las búsquedas
+            if not medico.activo:
+                continue
+
             # Filtro por nombre (coincidencia parcial, case-insensitive)
             if nombre is not None:
                 if nombre.lower() not in medico.nombre.lower():

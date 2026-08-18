@@ -9,7 +9,7 @@ class Medico(Persona):
     def __init__(self, codigo, identificacion, nombre, apellido1, apellido2,
                  telefono_personal, correo_personal,
                  telefono_clinica, correo_clinica,
-                 especialidades=None):
+                 especialidades=None, activo=True):
         """Crea un médico validando sus datos.
         telefono_personal y correo_personal se usan como telefono/correo base de Persona."""
         _validar_no_vacio(codigo, "codigo")
@@ -21,6 +21,8 @@ class Medico(Persona):
         self.telefono_clinica = telefono_clinica.strip()
         self.correo_clinica = correo_clinica.strip()
         self.especialidades = especialidades if especialidades is not None else []
+        # activo=False significa que el médico fue eliminado (borrado lógico)
+        self.activo = activo
 
     def agregar_especialidad(self, id_especialidad):
         """Agrega una especialidad al médico si no está ya registrada"""
@@ -62,7 +64,8 @@ class Medico(Persona):
             "correo_personal": self.correo,
             "telefono_clinica": self.telefono_clinica,
             "correo_clinica": self.correo_clinica,
-            "especialidades": self.especialidades
+            "especialidades": self.especialidades,
+            "activo": self.activo
         }
 
     @classmethod
@@ -78,5 +81,6 @@ class Medico(Persona):
             correo_personal=data["correo_personal"],
             telefono_clinica=data["telefono_clinica"],
             correo_clinica=data["correo_clinica"],
-            especialidades=data.get("especialidades", [])
+            especialidades=data.get("especialidades", []),
+            activo=data.get("activo", True)
         )

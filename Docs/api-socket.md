@@ -64,14 +64,19 @@ en paralelo de verdad.
 | Acción | Datos que recibe | Devuelve |
 |---|---|---|
 | `ping` | — | `"pong"` |
-| `listar_especialidades` | — | lista de especialidades |
-| `listar_medicos` | — | lista de médicos |
+| `listar_especialidades` | `incluir_inactivos` (opcional) | lista de especialidades |
+| `obtener_especialidad` | `id_especialidad` | una especialidad |
+| `listar_medicos` | `incluir_inactivos` (opcional) | lista de médicos |
 | `obtener_medico` | `codigo` | un médico |
 | `buscar_medicos` | `nombre`, `apellido`, `ids_especialidad`, `fecha_disponible` (todos opcionales) | lista de médicos (vista pública) |
-| `listar_pacientes` | — | lista de pacientes |
+| `listar_pacientes` | `incluir_inactivos` (opcional) | lista de pacientes |
 | `obtener_paciente` | `identificacion` | un paciente |
 | `listar_horarios` | `codigo_medico`, `fecha` (opcional) | lista de slots |
 | `horarios_disponibles` | `codigo_medico`, `fecha` (opcional) | lista de slots libres |
+| `obtener_horario` | `id_horario` | un slot |
+| `listar_usuarios` | `incluir_inactivos` (opcional) | lista de usuarios (sin contraseña) |
+| `obtener_usuario` | `usuario` | un usuario (sin contraseña) |
+| `obtener_clinica` | — | datos generales de la clínica |
 
 ### Escrituras en MongoDB
 
@@ -86,6 +91,23 @@ en paralelo de verdad.
 | `modificar_especialidad` | `id_especialidad`, `nombre` |
 | `generar_horarios` | `codigo_medico`, `fecha`, `hora_inicio`, `hora_fin` |
 | `marcar_no_disponible` | `codigo_medico`, `fecha`, `hora_inicio` (opcional) |
+| `eliminar_paciente` | `identificacion` |
+| `reactivar_paciente` | `identificacion` |
+| `eliminar_medico` | `codigo` |
+| `reactivar_medico` | `codigo` |
+| `eliminar_especialidad` | `id_especialidad` |
+| `reactivar_especialidad` | `id_especialidad` |
+| `eliminar_horario` | `id_horario` (solo si el slot no está reservado) |
+| `login_cliente` | `usuario`, `contrasena` |
+| `login_empleado` | `usuario`, `contrasena` |
+| `registrar_usuario` | `usuario`, `contrasena`, `rol`, `referencia` (opcional) |
+| `modificar_usuario` | `usuario`, `cambios` |
+| `eliminar_usuario` | `usuario` |
+| `reactivar_usuario` | `usuario` |
+| `cambiar_contrasena` | `usuario`, `contrasena_actual`, `contrasena_nueva` |
+| `registrar_clinica` | `nombre`, `direccion`, `telefono`, `correo`, `hora_apertura`, `hora_cierre`, `dias_laborales` |
+| `modificar_clinica` | `cambios` |
+| `eliminar_clinica` | — |
 
 ### Citas y facturación (SQL Server)
 
@@ -96,7 +118,35 @@ en paralelo de verdad.
 | `reservar_cita` | `identificacion_paciente`, `codigo_medico`, `id_horario` |
 | `cancelar_cita` | `id_cita` |
 | `reprogramar_cita` | `id_cita`, `id_horario` |
-| `listar_servicios` | — |
+| `listar_servicios` | `solo_activos` (opcional) |
+| `obtener_servicio` | `id_servicio` |
+| `registrar_servicio` | `nombre`, `precio`, `descripcion` (opcional) |
+| `modificar_servicio` | `id_servicio`, `cambios` |
+| `eliminar_servicio` | `id_servicio` |
+| `reactivar_servicio` | `id_servicio` |
 | `generar_factura` | `id_cita`, `lineas` (lista de `{"id_servicio": n, "cantidad": n}`) |
 | `obtener_factura` | `id_cita` |
 | `registrar_pago` | `id_cita`, `metodo_pago` |
+| `anular_factura` | `id_cita` |
+
+---
+
+## Sobre el borrado
+
+Ningún `eliminar_*` borra el registro: lo marca como inactivo (`activo: false`).
+Esto protege el histórico — un médico eliminado que tiene citas viejas sigue
+existiendo, así que esas citas no quedan apuntando a la nada.
+
+Consecuencias para el cliente:
+
+- Los `listar_*` **no devuelven los eliminados**. Para verlos hay que mandar
+  `"incluir_inactivos": true`.
+- Los `obtener_*` sí devuelven el registro aunque esté eliminado, con
+  `"activo": false`, para poder consultar el histórico.
+- Todo `eliminar_*` tiene su `reactivar_*` para deshacer.
+- Un usuario eliminado no puede iniciar sesión.
+- Un slot de horario reservado no se puede eliminar; primero hay que cancelar
+  la cita.
+- Una factura no se elimina: se anula con `anular_factura`, y solo si todavía
+  no fue pagada.
+- Los datos de la clínica sí se borran de verdad, porque nadie los referencia.

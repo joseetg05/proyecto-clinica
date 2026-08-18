@@ -30,7 +30,7 @@ class ServicioHorarios:
         existentes = {
             h.hora_inicio
             for h in self.horarios
-            if h.codigo_medico == codigo_medico and h.fecha == fecha
+            if h.codigo_medico == codigo_medico and h.fecha == fecha and h.activo
         }
 
         try:
@@ -97,6 +97,7 @@ class ServicioHorarios:
         return [
             h for h in self.horarios
             if h.codigo_medico == codigo_medico
+            and h.activo
             and (fecha is None or h.fecha == fecha)
         ]
 
@@ -105,9 +106,27 @@ class ServicioHorarios:
         return [
             h for h in self.horarios
             if h.codigo_medico == codigo_medico
+            and h.activo
             and h.disponible
             and (fecha is None or h.fecha == fecha)
         ]
+
+    def eliminar_slot(self, id_horario: int) -> tuple:
+        """Elimina un slot de forma lógica: lo marca como inactivo.
+        No se puede eliminar un slot ya reservado"""
+        slot = self.buscar_slot(id_horario)
+        if slot is None:
+            return False, f"No se encontró el slot con id '{id_horario}'.", None
+
+        if not slot.activo:
+            return False, "El slot ya está eliminado.", None
+
+        if not slot.disponible:
+            return False, "No se puede eliminar un slot que ya tiene una cita reservada.", None
+
+        slot.activo = False
+        self.guardar()
+        return True, "Slot eliminado correctamente.", slot
 
     def buscar_slot(self, id_horario: int):
         """Retorna el slot con ese id o None si no existe"""
