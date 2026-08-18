@@ -30,7 +30,7 @@ class ServicioHorarios:
         existentes = {
             h.hora_inicio
             for h in self.horarios
-            if h.codigo_medico == codigo_medico and h.fecha == fecha
+            if h.codigo_medico == codigo_medico and h.fecha == fecha and h.activo
         }
 
         try:

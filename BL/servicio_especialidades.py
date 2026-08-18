@@ -15,7 +15,9 @@ class ServicioEspecialidades:
     def _nombre_duplicado(self, nombre: str) -> bool:
         """Verifica si ya existe una especialidad con el mismo nombre (case-insensitive)"""
         nombre_normalizado = nombre.strip().lower()
-        return any(e.nombre.strip().lower() == nombre_normalizado for e in self.especialidades)
+        # Solo cuentan las activas: el nombre de una eliminada se puede reutilizar
+        return any(e.nombre.strip().lower() == nombre_normalizado
+                   for e in self.especialidades if e.activo)
 
     def registrar(self, nombre: str) -> tuple:
         """Registra una nueva especialidad con id autogenerado"""
@@ -91,8 +93,10 @@ class ServicioEspecialidades:
         return True, "Especialidad reactivada correctamente.", especialidad
 
     def existe(self, id_especialidad: int) -> bool:
-        """Verifica si existe una especialidad con el id dado"""
-        return id_especialidad in self.indice
+        """Verifica si existe una especialidad activa con el id dado.
+        Una especialidad eliminada no se puede asignar a un médico"""
+        especialidad = self.indice.get(id_especialidad)
+        return especialidad is not None and especialidad.activo
 
     def guardar(self) -> None:
         """Persiste la lista de especialidades en el repositorio"""

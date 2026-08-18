@@ -29,16 +29,22 @@ class ServicioCitas:
         paciente = self.serv_pacientes.buscar_por_identificacion(identificacion_paciente)
         if paciente is None:
             return False, f"No se encontró un paciente con identificación '{identificacion_paciente}'.", None
+        if not paciente.activo:
+            return False, "No se puede reservar: el paciente está eliminado.", None
 
         # 2. Médico existe
         medico = self.serv_medicos.buscar_por_codigo(codigo_medico)
         if medico is None:
             return False, f"No se encontró un médico con código '{codigo_medico}'.", None
+        if not medico.activo:
+            return False, "No se puede reservar: el médico está eliminado.", None
 
         # 3. Slot existe y pertenece al médico
         slot = self.serv_horarios.buscar_slot(id_horario)
         if slot is None:
             return False, f"No se encontró el slot con id '{id_horario}'.", None
+        if not slot.activo:
+            return False, "No se puede reservar: el slot está eliminado.", None
         if slot.codigo_medico != codigo_medico:
             return False, "El slot no pertenece al médico indicado.", None
 
@@ -119,6 +125,13 @@ class ServicioCitas:
         nuevo_slot = self.serv_horarios.buscar_slot(nuevo_id_horario)
         if nuevo_slot is None:
             return False, f"No se encontró el slot con id '{nuevo_id_horario}'.", None
+
+        if not nuevo_slot.activo:
+            return False, "No se puede reprogramar: el slot nuevo está eliminado.", None
+
+        medico = self.serv_medicos.buscar_por_codigo(cita.codigo_medico)
+        if medico is not None and not medico.activo:
+            return False, "No se puede reprogramar: el médico está eliminado.", None
 
         if nuevo_slot.codigo_medico != cita.codigo_medico:
             return False, "El nuevo slot no pertenece al mismo médico.", None
