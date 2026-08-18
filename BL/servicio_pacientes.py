@@ -63,7 +63,8 @@ class ServicioPacientes:
                 telefono=telefono,
                 correo=correo,
                 padecimientos=cambios.get("padecimientos", paciente.padecimientos),
-                tratamientos=cambios.get("tratamientos", paciente.tratamientos)
+                tratamientos=cambios.get("tratamientos", paciente.tratamientos),
+                activo=paciente.activo
             )
         except ValueError as e:
             return False, str(e), None
@@ -74,6 +75,39 @@ class ServicioPacientes:
         self.indice[identificacion] = actualizado
         self.guardar()
         return True, "Paciente modificado correctamente.", actualizado
+
+    def listar(self, incluir_inactivos=False) -> list:
+        """Retorna los pacientes. Por defecto solo los activos"""
+        if incluir_inactivos:
+            return self.pacientes
+        return [p for p in self.pacientes if p.activo]
+
+    def eliminar(self, identificacion: str) -> tuple:
+        """Elimina un paciente de forma lógica: lo marca como inactivo.
+        No se borra el documento para no dejar citas huérfanas"""
+        paciente = self.indice.get(identificacion)
+        if paciente is None:
+            return False, f"No se encontró un paciente con identificación '{identificacion}'.", None
+
+        if not paciente.activo:
+            return False, "El paciente ya está eliminado.", None
+
+        paciente.activo = False
+        self.guardar()
+        return True, "Paciente eliminado correctamente.", paciente
+
+    def reactivar(self, identificacion: str) -> tuple:
+        """Vuelve a activar un paciente eliminado"""
+        paciente = self.indice.get(identificacion)
+        if paciente is None:
+            return False, f"No se encontró un paciente con identificación '{identificacion}'.", None
+
+        if paciente.activo:
+            return False, "El paciente ya está activo.", None
+
+        paciente.activo = True
+        self.guardar()
+        return True, "Paciente reactivado correctamente.", paciente
 
     def buscar_por_identificacion(self, identificacion: str):
         """Retorna el paciente con esa identificación o None si no existe"""

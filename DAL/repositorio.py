@@ -18,6 +18,7 @@ from Entidades.servicio import Servicio
 from Entidades.factura import Factura
 from Entidades.detalle_factura import DetalleFactura
 from Entidades.usuario import Usuario
+from Entidades.clinica import Clinica
 
 # Nombres de las colecciones en MongoDB
 _COL_PACIENTES      = "pacientes"
@@ -54,7 +55,8 @@ def _medico_a_dict(m):
         "correoPersonal": m.correo,
         "telefonoClinica": m.telefono_clinica,
         "correoClinica": m.correo_clinica,
-        "especialidades": m.especialidades
+        "especialidades": m.especialidades,
+        "activo": m.activo
     }
 
 
@@ -70,7 +72,8 @@ def _dict_a_medico(d):
         correo_personal=d["correoPersonal"],
         telefono_clinica=d["telefonoClinica"],
         correo_clinica=d["correoClinica"],
-        especialidades=d.get("especialidades", [])
+        especialidades=d.get("especialidades", []),
+        activo=d.get("activo", True)
     )
 
 
@@ -92,7 +95,8 @@ def _especialidad_a_dict(e):
     """Convierte una Especialidad al formato camelCase de la colección"""
     return {
         "idEspecialidad": e.id_especialidad,
-        "nombre": e.nombre
+        "nombre": e.nombre,
+        "activo": e.activo
     }
 
 
@@ -100,7 +104,8 @@ def _dict_a_especialidad(d):
     """Crea una Especialidad desde el formato camelCase de la colección"""
     return Especialidad(
         id_especialidad=d["idEspecialidad"],
-        nombre=d["nombre"]
+        nombre=d["nombre"],
+        activo=d.get("activo", True)
     )
 
 
@@ -126,7 +131,8 @@ def _horario_a_dict(h):
         "fecha": h.fecha,
         "horaInicio": h.hora_inicio,
         "horaFin": h.hora_fin,
-        "disponible": h.disponible
+        "disponible": h.disponible,
+        "activo": h.activo
     }
 
 
@@ -138,7 +144,8 @@ def _dict_a_horario(d):
         fecha=d["fecha"],
         hora_inicio=d["horaInicio"],
         hora_fin=d["horaFin"],
-        disponible=d.get("disponible", True)
+        disponible=d.get("disponible", True),
+        activo=d.get("activo", True)
     )
 
 
@@ -248,6 +255,26 @@ def obtener_servicio_por_id(id_servicio: int) -> Optional[Servicio]:
     )
     return _dict_a_servicio(filas[0]) if filas else None
 
+
+def insertar_servicio(servicio: Servicio) -> int:
+    """Inserta un servicio nuevo y retorna el idServicio generado"""
+    nuevo_id = ejecutar_insert_y_obtener_id(
+        "INSERT INTO Servicios (nombre, descripcion, precio, activo) VALUES (?, ?, ?, ?)",
+        (servicio.nombre, servicio.descripcion, servicio.precio, servicio.activo)
+    )
+    servicio.id_servicio = nuevo_id
+    return nuevo_id
+
+
+def actualizar_servicio(servicio: Servicio) -> None:
+    """Actualiza nombre, descripción, precio y estado de un servicio existente"""
+    ejecutar_accion(
+        "UPDATE Servicios SET nombre = ?, descripcion = ?, precio = ?, activo = ? "
+        "WHERE idServicio = ?",
+        (servicio.nombre, servicio.descripcion, servicio.precio,
+         servicio.activo, servicio.id_servicio)
+    )
+
 # Facturas (tabla Facturas en SQL) 
 def _dict_a_factura(fila: dict) -> Factura:
     """Crea una Factura a partir de una fila devuelta por ejecutar_consulta.
@@ -342,3 +369,51 @@ def cargar_usuarios() -> list:
 def guardar_usuarios(usuarios: list) -> None:
     """Guarda la lista de usuarios en MongoDB"""
     guardar_documentos(_COL_USUARIOS, [u.to_dict() for u in usuarios])
+
+
+# --- Clínica (colección "clinica" en MongoDB) ---
+
+_COL_CLINICA = "clinica"
+
+
+def _clinica_a_dict(c):
+    """Convierte una Clinica al formato camelCase de la colección"""
+    return {
+        "nombre": c.nombre,
+        "direccion": c.direccion,
+        "telefono": c.telefono,
+        "correo": c.correo,
+        "horaApertura": c.hora_apertura,
+        "horaCierre": c.hora_cierre,
+        "diasLaborales": c.dias_laborales
+    }
+
+
+def _dict_a_clinica(d):
+    """Crea una Clinica desde el formato camelCase de la colección"""
+    return Clinica(
+        nombre=d["nombre"],
+        direccion=d["direccion"],
+        telefono=d["telefono"],
+        correo=d["correo"],
+        hora_apertura=d["horaApertura"],
+        hora_cierre=d["horaCierre"],
+        dias_laborales=d.get("diasLaborales", [])
+    )
+
+
+def cargar_clinica():
+    """Retorna los datos de la clínica, o None si todavía no se han registrado.
+    La colección guarda un solo documento."""
+    datos = cargar_documentos(_COL_CLINICA)
+    return _dict_a_clinica(datos[0]) if datos else None
+
+
+def guardar_clinica(clinica: Clinica) -> None:
+    """Guarda (o reemplaza) los datos de la clínica en MongoDB"""
+    guardar_documentos(_COL_CLINICA, [_clinica_a_dict(clinica)])
+
+
+def borrar_clinica() -> None:
+    """Borra los datos de la clínica (deja la colección vacía)"""
+    guardar_documentos(_COL_CLINICA, [])

@@ -22,7 +22,9 @@ from BL.servicio_citas import ServicioCitas
 from BL.servicio_busquedas import ServicioBusquedas
 from BL.servicio_facturacion import ServicioFacturacion
 from API.protocolo import respuesta_ok, respuesta_error
-from BL.servicio_usuario import ServicioUsuarios 
+from BL.servicio_usuario import ServicioUsuarios
+from BL.servicio_servicios import ServicioServicios
+from BL.servicio_clinica import ServicioClinica
 
 # Candado que serializa las operaciones de escritura y las de SQL Server
 _candado = threading.Lock()
@@ -40,7 +42,9 @@ class _Servicios:
         self.pacientes = ServicioPacientes()
         self.busquedas = ServicioBusquedas(self.medicos, self.especialidades, self.horarios)
         self.usuarios = ServicioUsuarios()
+        self.clinica = ServicioClinica()
         self._citas = None
+        self._servicios = None
         self._facturacion = None
 
     @property
@@ -49,6 +53,13 @@ class _Servicios:
         if self._citas is None:
             self._citas = ServicioCitas(self.horarios, self.pacientes, self.medicos)
         return self._citas
+
+    @property
+    def servicios(self):
+        """Crea el servicio del catálogo la primera vez que se usa (lee de SQL Server)"""
+        if self._servicios is None:
+            self._servicios = ServicioServicios()
+        return self._servicios
 
     @property
     def facturacion(self):
@@ -61,6 +72,13 @@ class _Servicios:
 def _lista_a_dicts(elementos) -> list:
     """Convierte una lista de entidades a una lista de diccionarios"""
     return [e.to_dict() for e in elementos]
+
+
+def _usuario_publico(usuario) -> dict:
+    """Convierte un usuario a diccionario SIN la contraseña"""
+    datos = usuario.to_dict()
+    datos.pop("contrasena", None)
+    return datos
 
 
 def _resultado(tupla) -> dict:
@@ -85,13 +103,15 @@ def _ping(datos):
 def _listar_especialidades(datos):
     """Retorna todas las especialidades"""
     servicios = _Servicios()
-    return respuesta_ok(_lista_a_dicts(servicios.especialidades.listar()))
+    incluir = datos.get("incluir_inactivos", False)
+    return respuesta_ok(_lista_a_dicts(servicios.especialidades.listar(incluir)))
 
 
 def _listar_medicos(datos):
     """Retorna todos los médicos"""
     servicios = _Servicios()
-    return respuesta_ok(_lista_a_dicts(servicios.medicos.medicos))
+    incluir = datos.get("incluir_inactivos", False)
+    return respuesta_ok(_lista_a_dicts(servicios.medicos.listar(incluir)))
 
 
 def _obtener_medico(datos):
@@ -118,7 +138,8 @@ def _buscar_medicos(datos):
 def _listar_pacientes(datos):
     """Retorna todos los pacientes"""
     servicios = _Servicios()
-    return respuesta_ok(_lista_a_dicts(servicios.pacientes.pacientes))
+    incluir = datos.get("incluir_inactivos", False)
+    return respuesta_ok(_lista_a_dicts(servicios.pacientes.listar(incluir)))
 
 
 def _obtener_paciente(datos):
@@ -165,7 +186,7 @@ def _login_cliente(datos):
     )
     if not exito:
         return respuesta_error(mensaje)
-    return respuesta_ok(usuario.to_dict(), mensaje)
+    return respuesta_ok(_usuario_publico(usuario), mensaje)
 
 
 def _login_empleado(datos):
@@ -176,7 +197,7 @@ def _login_empleado(datos):
     )
     if not exito:
         return respuesta_error(mensaje)
-    return respuesta_ok(usuario.to_dict(), mensaje)
+    return respuesta_ok(_usuario_publico(usuario), mensaje)
 
 
 def _modificar_paciente(datos):
@@ -310,7 +331,8 @@ def _reprogramar_cita(datos):
 def _listar_servicios(datos):
     """Retorna el catálogo de servicios activos"""
     servicios = _Servicios()
-    return respuesta_ok(_lista_a_dicts(servicios.facturacion.listar_servicios_activos()))
+    solo_activos = datos.get("solo_activos", False)
+    return respuesta_ok(_lista_a_dicts(servicios.servicios.listar(solo_activos)))
 
 
 def _generar_factura(datos):
@@ -348,6 +370,217 @@ def _registrar_pago(datos):
 
 
 # ---------------------------------------------------------------------------
+# Eliminar y reactivar (borrado lógico: se marca inactivo, no se borra)
+# ---------------------------------------------------------------------------
+
+def _eliminar_paciente(datos):
+    """Elimina (desactiva) un paciente"""
+    servicios = _Servicios()
+    return _resultado(servicios.pacientes.eliminar(datos.get("identificacion", "")))
+
+
+def _reactivar_paciente(datos):
+    """Reactiva un paciente eliminado"""
+    servicios = _Servicios()
+    return _resultado(servicios.pacientes.reactivar(datos.get("identificacion", "")))
+
+
+def _eliminar_medico(datos):
+    """Elimina (desactiva) un médico"""
+    servicios = _Servicios()
+    return _resultado(servicios.medicos.eliminar(datos.get("codigo", "")))
+
+
+def _reactivar_medico(datos):
+    """Reactiva un médico eliminado"""
+    servicios = _Servicios()
+    return _resultado(servicios.medicos.reactivar(datos.get("codigo", "")))
+
+
+def _obtener_especialidad(datos):
+    """Retorna una especialidad por su id"""
+    servicios = _Servicios()
+    especialidad = servicios.especialidades.obtener(datos.get("id_especialidad"))
+    if especialidad is None:
+        return respuesta_error("No se encontró la especialidad indicada.")
+    return respuesta_ok(especialidad.to_dict())
+
+
+def _eliminar_especialidad(datos):
+    """Elimina (desactiva) una especialidad"""
+    servicios = _Servicios()
+    return _resultado(servicios.especialidades.eliminar(datos.get("id_especialidad")))
+
+
+def _reactivar_especialidad(datos):
+    """Reactiva una especialidad eliminada"""
+    servicios = _Servicios()
+    return _resultado(servicios.especialidades.reactivar(datos.get("id_especialidad")))
+
+
+def _obtener_horario(datos):
+    """Retorna un slot de horario por su id"""
+    servicios = _Servicios()
+    slot = servicios.horarios.buscar_slot(datos.get("id_horario"))
+    if slot is None:
+        return respuesta_error("No se encontró el slot indicado.")
+    return respuesta_ok(slot.to_dict())
+
+
+def _eliminar_horario(datos):
+    """Elimina (desactiva) un slot de horario que no esté reservado"""
+    servicios = _Servicios()
+    return _resultado(servicios.horarios.eliminar_slot(datos.get("id_horario")))
+
+
+# ---------------------------------------------------------------------------
+# Catálogo de servicios (SQL Server)
+# ---------------------------------------------------------------------------
+
+def _obtener_servicio(datos):
+    """Retorna un servicio del catálogo por su id"""
+    servicios = _Servicios()
+    servicio = servicios.servicios.obtener(datos.get("id_servicio"))
+    if servicio is None:
+        return respuesta_error("No se encontró el servicio indicado.")
+    return respuesta_ok(servicio.to_dict())
+
+
+def _registrar_servicio(datos):
+    """Registra un servicio nuevo en el catálogo"""
+    servicios = _Servicios()
+    return _resultado(servicios.servicios.registrar(datos))
+
+
+def _modificar_servicio(datos):
+    """Modifica un servicio del catálogo"""
+    servicios = _Servicios()
+    return _resultado(servicios.servicios.modificar(
+        datos.get("id_servicio"), datos.get("cambios", {})
+    ))
+
+
+def _eliminar_servicio(datos):
+    """Elimina (desactiva) un servicio del catálogo"""
+    servicios = _Servicios()
+    return _resultado(servicios.servicios.eliminar(datos.get("id_servicio")))
+
+
+def _reactivar_servicio(datos):
+    """Reactiva un servicio eliminado"""
+    servicios = _Servicios()
+    return _resultado(servicios.servicios.reactivar(datos.get("id_servicio")))
+
+
+def _anular_factura(datos):
+    """Anula la factura de una cita"""
+    servicios = _Servicios()
+    return _resultado(servicios.facturacion.anular_factura(datos.get("id_cita")))
+
+
+# ---------------------------------------------------------------------------
+# Usuarios (MongoDB). Las respuestas nunca incluyen la contraseña.
+# ---------------------------------------------------------------------------
+
+def _listar_usuarios(datos):
+    """Retorna los usuarios del sistema"""
+    servicios = _Servicios()
+    incluir = datos.get("incluir_inactivos", False)
+    return respuesta_ok([_usuario_publico(u) for u in servicios.usuarios.listar(incluir)])
+
+
+def _obtener_usuario(datos):
+    """Retorna un usuario por su nombre de usuario"""
+    servicios = _Servicios()
+    usuario = servicios.usuarios.obtener(datos.get("usuario", ""))
+    if usuario is None:
+        return respuesta_error("No se encontró el usuario indicado.")
+    return respuesta_ok(_usuario_publico(usuario))
+
+
+def _registrar_usuario(datos):
+    """Registra una cuenta nueva"""
+    servicios = _Servicios()
+    exito, mensaje, usuario = servicios.usuarios.registrar(datos)
+    if not exito:
+        return respuesta_error(mensaje)
+    return respuesta_ok(_usuario_publico(usuario), mensaje)
+
+
+def _modificar_usuario(datos):
+    """Modifica la contraseña, el rol o la referencia de una cuenta"""
+    servicios = _Servicios()
+    exito, mensaje, usuario = servicios.usuarios.modificar(
+        datos.get("usuario", ""), datos.get("cambios", {})
+    )
+    if not exito:
+        return respuesta_error(mensaje)
+    return respuesta_ok(_usuario_publico(usuario), mensaje)
+
+
+def _eliminar_usuario(datos):
+    """Elimina (desactiva) una cuenta"""
+    servicios = _Servicios()
+    exito, mensaje, usuario = servicios.usuarios.eliminar(datos.get("usuario", ""))
+    if not exito:
+        return respuesta_error(mensaje)
+    return respuesta_ok(_usuario_publico(usuario), mensaje)
+
+
+def _reactivar_usuario(datos):
+    """Reactiva una cuenta eliminada"""
+    servicios = _Servicios()
+    exito, mensaje, usuario = servicios.usuarios.reactivar(datos.get("usuario", ""))
+    if not exito:
+        return respuesta_error(mensaje)
+    return respuesta_ok(_usuario_publico(usuario), mensaje)
+
+
+def _cambiar_contrasena(datos):
+    """Cambia la contraseña de una cuenta validando la actual"""
+    servicios = _Servicios()
+    exito, mensaje, usuario = servicios.usuarios.cambiar_contrasena(
+        datos.get("usuario", ""),
+        datos.get("contrasena_actual", ""),
+        datos.get("contrasena_nueva", "")
+    )
+    if not exito:
+        return respuesta_error(mensaje)
+    return respuesta_ok(_usuario_publico(usuario), mensaje)
+
+
+# ---------------------------------------------------------------------------
+# Datos de la clínica (MongoDB)
+# ---------------------------------------------------------------------------
+
+def _obtener_clinica(datos):
+    """Retorna los datos generales de la clínica"""
+    servicios = _Servicios()
+    clinica = servicios.clinica.obtener()
+    if clinica is None:
+        return respuesta_error("Todavía no se han registrado los datos de la clínica.")
+    return respuesta_ok(clinica.to_dict())
+
+
+def _registrar_clinica(datos):
+    """Registra los datos generales de la clínica"""
+    servicios = _Servicios()
+    return _resultado(servicios.clinica.registrar(datos))
+
+
+def _modificar_clinica(datos):
+    """Modifica los datos generales de la clínica"""
+    servicios = _Servicios()
+    return _resultado(servicios.clinica.modificar(datos.get("cambios", datos)))
+
+
+def _eliminar_clinica(datos):
+    """Borra los datos generales de la clínica"""
+    servicios = _Servicios()
+    return _resultado(servicios.clinica.eliminar())
+
+
+# ---------------------------------------------------------------------------
 # Catálogo de acciones
 # necesita_candado indica si la acción debe ejecutarse de forma exclusiva
 # ---------------------------------------------------------------------------
@@ -377,6 +610,34 @@ ACCIONES = {
     "generar_horarios":       (_generar_horarios, True),
     "marcar_no_disponible":   (_marcar_no_disponible, True),
 
+    # Consultas puntuales que faltaban
+    "obtener_especialidad":   (_obtener_especialidad, False),
+    "obtener_horario":        (_obtener_horario, False),
+
+    # Eliminar y reactivar (borrado lógico)
+    "eliminar_paciente":      (_eliminar_paciente, True),
+    "reactivar_paciente":     (_reactivar_paciente, True),
+    "eliminar_medico":        (_eliminar_medico, True),
+    "reactivar_medico":       (_reactivar_medico, True),
+    "eliminar_especialidad":  (_eliminar_especialidad, True),
+    "reactivar_especialidad": (_reactivar_especialidad, True),
+    "eliminar_horario":       (_eliminar_horario, True),
+
+    # Usuarios
+    "listar_usuarios":        (_listar_usuarios, False),
+    "obtener_usuario":        (_obtener_usuario, False),
+    "registrar_usuario":      (_registrar_usuario, True),
+    "modificar_usuario":      (_modificar_usuario, True),
+    "eliminar_usuario":       (_eliminar_usuario, True),
+    "reactivar_usuario":      (_reactivar_usuario, True),
+    "cambiar_contrasena":     (_cambiar_contrasena, True),
+
+    # Datos de la clínica
+    "obtener_clinica":        (_obtener_clinica, False),
+    "registrar_clinica":      (_registrar_clinica, True),
+    "modificar_clinica":      (_modificar_clinica, True),
+    "eliminar_clinica":       (_eliminar_clinica, True),
+
     # Citas y facturación (SQL Server)
     "listar_citas":           (_listar_citas, True),
     "obtener_cita":           (_obtener_cita, True),
@@ -384,9 +645,15 @@ ACCIONES = {
     "cancelar_cita":          (_cancelar_cita, True),
     "reprogramar_cita":       (_reprogramar_cita, True),
     "listar_servicios":       (_listar_servicios, True),
+    "obtener_servicio":       (_obtener_servicio, True),
+    "registrar_servicio":     (_registrar_servicio, True),
+    "modificar_servicio":     (_modificar_servicio, True),
+    "eliminar_servicio":      (_eliminar_servicio, True),
+    "reactivar_servicio":     (_reactivar_servicio, True),
     "generar_factura":        (_generar_factura, True),
     "obtener_factura":        (_obtener_factura, True),
     "registrar_pago":         (_registrar_pago, True),
+    "anular_factura":         (_anular_factura, True),
 }
 
 

@@ -10,7 +10,8 @@ from Entidades.constantes import (
 class Horario:
     """Representa un slot de atención de 30 minutos de un médico"""
 
-    def __init__(self, id_horario, codigo_medico, fecha, hora_inicio, hora_fin, disponible=True):
+    def __init__(self, id_horario, codigo_medico, fecha, hora_inicio, hora_fin,
+                 disponible=True, activo=True):
         """Crea un horario con los datos del slot"""
         self.id_horario = id_horario
         self.codigo_medico = codigo_medico
@@ -18,6 +19,9 @@ class Horario:
         self.hora_inicio = hora_inicio
         self.hora_fin = hora_fin
         self.disponible = disponible
+        # activo=False significa que el slot fue eliminado (borrado lógico).
+        # Es distinto de disponible=False, que significa que está ocupado.
+        self.activo = activo
 
     def es_valido(self):
         """Verifica que el horario cumple todas las reglas del sistema"""
@@ -68,7 +72,8 @@ class Horario:
             "fecha": self.fecha,
             "hora_inicio": self.hora_inicio,
             "hora_fin": self.hora_fin,
-            "disponible": self.disponible
+            "disponible": self.disponible,
+            "activo": self.activo
         }
 
     @classmethod
@@ -80,7 +85,8 @@ class Horario:
             fecha=data["fecha"],
             hora_inicio=data["hora_inicio"],
             hora_fin=data["hora_fin"],
-            disponible=data.get("disponible", True)
+            disponible=data.get("disponible", True),
+            activo=data.get("activo", True)
         )
 
     def __str__(self) -> str:

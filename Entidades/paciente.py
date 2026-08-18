@@ -7,7 +7,8 @@ class Paciente(Persona):
     """Representa a un paciente de la clínica"""
 
     def __init__(self, identificacion, nacionalidad, nombre, apellido1,
-                 apellido2, telefono, correo, padecimientos=None, tratamientos=None):
+                 apellido2, telefono, correo, padecimientos=None, tratamientos=None,
+                 activo=True):
         """Crea un paciente validando sus datos"""
         super().__init__(identificacion, nombre, apellido1, apellido2, telefono, correo)
         _validar_no_vacio(nacionalidad, "nacionalidad")
@@ -15,6 +16,8 @@ class Paciente(Persona):
         self.nacionalidad = nacionalidad.strip()
         self.padecimientos = padecimientos if padecimientos is not None else []
         self.tratamientos = tratamientos if tratamientos is not None else []
+        # activo=False significa que el paciente fue eliminado (borrado lógico)
+        self.activo = activo
 
     def agregar_padecimiento(self, padecimiento):
         """Agrega un padecimiento a la lista del paciente"""
@@ -49,7 +52,8 @@ class Paciente(Persona):
             "telefono": self.telefono,
             "correo": self.correo,
             "padecimientos": self.padecimientos,
-            "tratamientos": self.tratamientos
+            "tratamientos": self.tratamientos,
+            "activo": self.activo
         }
 
     @classmethod
@@ -64,5 +68,6 @@ class Paciente(Persona):
             telefono=data["telefono"],
             correo=data["correo"],
             padecimientos=data.get("padecimientos", []),
-            tratamientos=data.get("tratamientos", [])
+            tratamientos=data.get("tratamientos", []),
+            activo=data.get("activo", True)
         )

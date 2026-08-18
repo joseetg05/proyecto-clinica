@@ -108,6 +108,27 @@ class ServicioFacturacion:
         detalles = obtener_detalles_por_factura(factura.id_factura)
         return factura, detalles
 
+    def anular_factura(self, id_cita: int) -> tuple:
+        """Anula la factura de una cita. Es el "eliminar" de una factura:
+        no se borra porque es un documento contable, se marca como anulada.
+
+        Retorna (exito: bool, mensaje: str, factura: Factura o None)
+        """
+        factura = obtener_factura_por_cita(id_cita)
+        if factura is None:
+            return False, f"La cita '{id_cita}' todavía no tiene una factura generada.", None
+
+        if factura.estado == "Anulada":
+            return False, "Esta factura ya está anulada.", None
+
+        try:
+            factura.marcar_anulada()
+        except ValueError as e:
+            return False, str(e), None
+
+        actualizar_factura(factura)
+        return True, "Factura anulada correctamente.", factura
+
     def registrar_pago(self, id_cita: int, metodo_pago: str) -> tuple:
         """Marca como pagada la factura de una cita y actualiza la cita a Completada.
 
