@@ -27,5 +27,30 @@ namespace ProyectoClinicaWeb.Servicios
         Task<RespuestaSocket> GenerarFacturaAsync(int idCita, object lineas);
         Task<RespuestaSocket> ObtenerFacturaAsync(int idCita);
         Task<RespuestaSocket> RegistrarPagoAsync(int idCita, string metodoPago);
+
+        // --- Mantenimiento de usuarios (clientes y empleados) ---
+        Task<RespuestaSocket> ListarUsuariosAsync(bool incluirInactivos);
+        Task<RespuestaSocket> RegistrarUsuarioAsync(object datosUsuario);
+        Task<RespuestaSocket> ModificarUsuarioAsync(string usuario, object cambios);
+        Task<RespuestaSocket> EliminarUsuarioAsync(string usuario);
+        Task<RespuestaSocket> ReactivarUsuarioAsync(string usuario);
+
+        // --- Mantenimiento de médicos ---
+        Task<RespuestaSocket> RegistrarMedicoAsync(object datosMedico);
+        Task<RespuestaSocket> ModificarMedicoAsync(string codigo, object cambios);
+        Task<RespuestaSocket> EliminarMedicoAsync(string codigo);
+        Task<RespuestaSocket> ReactivarMedicoAsync(string codigo);
+        Task<RespuestaSocket> AsignarEspecialidadesAsync(string codigo, List<int> idsEspecialidad);
+
+        // --- Mantenimiento de especialidades ---
+        Task<RespuestaSocket> RegistrarEspecialidadAsync(string nombre);
+        Task<RespuestaSocket> ModificarEspecialidadAsync(int idEspecialidad, string nombre);
+        Task<RespuestaSocket> EliminarEspecialidadAsync(int idEspecialidad);
+
+        // --- Mantenimiento de horarios ---
+        Task<RespuestaSocket> GenerarHorariosAsync(string codigoMedico, string fecha, string horaInicio, string horaFin);
+        Task<RespuestaSocket> MarcarNoDisponibleAsync(string codigoMedico, string fecha, string? horaInicio);
+        Task<RespuestaSocket> ListarHorariosAsync(string codigoMedico, string? fecha);
+        Task<RespuestaSocket> ObtenerPacienteAsync(string identificacion);
     }
 }

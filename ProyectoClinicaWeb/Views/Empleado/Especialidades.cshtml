@@ -1,0 +1,38 @@
+﻿@model List<ProyectoClinicaWeb.Models.Especialidad>
+@{
+    ViewData["Title"] = "Especialidades";
+}
+
+<h2 class="mt-4">Especialidades</h2>
+
+@if (TempData["MensajeExito"] != null)
+{
+    <div class="alert alert-success">@TempData["MensajeExito"]</div>
+}
+@if (TempData["MensajeError"] != null)
+{
+    <div class="alert alert-danger">@TempData["MensajeError"]</div>
+}
+
+<form asp-action="RegistrarEspecialidad" method="post" class="d-flex gap-2 mb-3" style="max-width: 400px">
+    <input type="text" name="Nombre" class="form-control" placeholder="Nombre de la especialidad" required />
+    <button type="submit" class="btn btn-primary">Agregar</button>
+</form>
+
+<table class="table">
+    <thead><tr><th>Nombre</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var e in Model)
+        {
+            <tr>
+                <td>@e.Nombre</td>
+                <td>
+                    <form asp-action="EliminarEspecialidad" method="post" class="d-inline">
+                        <input type="hidden" name="idEspecialidad" value="@e.IdEspecialidad" />
+                        <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

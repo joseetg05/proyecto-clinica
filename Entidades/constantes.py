@@ -34,3 +34,6 @@ ESTADOS_FACTURA = [ESTADO_FACTURA_PENDIENTE, ESTADO_FACTURA_PAGADA,
                    ESTADO_FACTURA_ANULADA]
 
 PORCENTAJE_IVA = 13
+
+# Anticipación mínima para cancelar o reprogramar una cita en días
+MIN_DIAS_ANTICIPACION_CAMBIO = 2

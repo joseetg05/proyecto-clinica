@@ -13,7 +13,11 @@ namespace ProyectoClinicaWeb.Controllers
             _servicioClinica = servicioClinica;
         }
 
-   
+        private bool EsEmpleado() => HttpContext.Session.GetString("TipoUsuario") == "Empleado";
+
+        // 
+        // Sin restricción de rol: tanto el cliente como
+        // el empleado  necesitan poder ver esta pantalla
         [HttpGet]
         public async Task<IActionResult> VerFactura(int idCita)
         {
@@ -30,10 +34,11 @@ namespace ProyectoClinicaWeb.Controllers
         }
 
         // catálogo de servicios para armar la factura
-        // (esto lo va a usar principalmente el empleado, pero queda listo aquí)
         [HttpGet]
         public async Task<IActionResult> Cobrar(int idCita)
         {
+            if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
             var respuesta = await _servicioClinica.ListarServiciosAsync();
             var servicios = respuesta.Leer<List<Servicio>>() ?? new();
 
@@ -46,6 +51,8 @@ namespace ProyectoClinicaWeb.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> GenerarFactura(int idCita, List<LineaServicio> lineas)
         {
+            if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
             var lineasSocket = lineas
                 .Where(l => l.Cantidad > 0)
                 .Select(l => new { id_servicio = l.IdServicio, cantidad = l.Cantidad });
@@ -56,18 +63,20 @@ namespace ProyectoClinicaWeb.Controllers
             return RedirectToAction("VerFactura", new { idCita });
         }
 
-        // Facturacion/Pagar
+        //Facturacion/Pagar
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Pagar(int idCita, string metodoPago)
         {
+            if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
             var respuesta = await _servicioClinica.RegistrarPagoAsync(idCita, metodoPago);
             TempData[respuesta.FueExitoso ? "MensajeExito" : "MensajeError"] = respuesta.Mensaje;
             return RedirectToAction("VerFactura", new { idCita });
         }
     }
 
-    // Forma exacta en la que responde
+    // Forma exacta en la que responde: { "factura": {...}, "detalles": [...] }
     public class FacturaConDetalle
     {
         public Factura Factura { get; set; } = new();

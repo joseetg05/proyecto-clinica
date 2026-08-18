@@ -1,0 +1,33 @@
+﻿@model ProyectoClinicaWeb.Models.GenerarHorariosViewModel
+@{
+    ViewData["Title"] = "Generar horarios";
+}
+
+<h2 class="mt-4">Generar horarios de un médico</h2>
+
+@if (TempData["MensajeExito"] != null)
+{
+    <div class="alert alert-success">@TempData["MensajeExito"]</div>
+}
+@if (TempData["MensajeError"] != null)
+{
+    <div class="alert alert-danger">@TempData["MensajeError"]</div>
+}
+
+<form asp-action="GenerarHorarios" method="post" style="max-width: 480px">
+    <div class="mb-3">
+        <label class="form-label">Médico</label>
+        <select asp-for="CodigoMedico" class="form-select">
+            @foreach (var m in (List<ProyectoClinicaWeb.Models.Medico>)ViewBag.Medicos)
+            {
+                <option value="@m.Codigo">@m.NombreCompleto</option>
+            }
+        </select>
+    </div>
+    <div class="mb-3"><label asp-for="Fecha" class="form-label"></label><input asp-for="Fecha" type="date" class="form-control" /></div>
+    <div class="row">
+        <div class="col-6 mb-3"><label asp-for="HoraInicio" class="form-label"></label><input asp-for="HoraInicio" type="time" class="form-control" /></div>
+        <div class="col-6 mb-3"><label asp-for="HoraFin" class="form-label"></label><input asp-for="HoraFin" type="time" class="form-control" /></div>
+    </div>
+    <button type="submit" class="btn btn-primary">Generar</button>
+</form>
