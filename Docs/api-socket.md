@@ -150,3 +150,27 @@ Consecuencias para el cliente:
 - Una factura no se elimina: se anula con `anular_factura`, y solo si todavía
   no fue pagada.
 - Los datos de la clínica sí se borran de verdad, porque nadie los referencia.
+
+---
+
+## Sobre las contraseñas
+
+Las contraseñas **no se guardan en texto plano**. Se guarda un hash PBKDF2-SHA256
+con 100.000 iteraciones y una sal aleatoria distinta para cada usuario, en el
+formato `pbkdf2$<sal>$<hash>`. Del hash no se puede volver a la contraseña.
+
+Para el cliente esto es transparente:
+
+- `registrar_usuario`, `modificar_usuario` y `cambiar_contrasena` reciben la
+  contraseña **tal como la escribió el usuario**; el servidor la hashea antes
+  de guardarla.
+- `login_cliente` y `login_empleado` reciben la contraseña normal y el servidor
+  la compara contra el hash.
+- Ninguna respuesta incluye la contraseña ni el hash.
+
+Si una base vieja tiene contraseñas en texto plano, esas cuentas **no podrán
+iniciar sesión** hasta correr la migración una sola vez:
+
+```
+python migrar_contrasenas.py
+```
