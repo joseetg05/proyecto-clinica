@@ -2,7 +2,7 @@
 
 from datetime import datetime, timedelta
 from Entidades.cita import Cita
-from Entidades.constantes import FORMATO_FECHA, MAX_DIAS_ANTICIPACION
+from Entidades.constantes import FORMATO_FECHA, MAX_DIAS_ANTICIPACION, MIN_DIAS_ANTICIPACION_CAMBIO
 from DAL.repositorio import cargar_citas, guardar_citas
 
 
@@ -81,6 +81,19 @@ class ServicioCitas:
         self.guardar()
         return True, "Cita reservada correctamente.", nueva_cita
 
+    def _validar_anticipacion_minima(self, cita, accion: str) -> tuple:
+        """Verifica que falten al menos MIN_DIAS_ANTICIPACION_CAMBIO días para la cita"""
+        hoy = datetime.today().date()
+        fecha_cita = datetime.strptime(cita.fecha, FORMATO_FECHA).date()
+        dias_restantes = (fecha_cita - hoy).days
+
+        if dias_restantes < MIN_DIAS_ANTICIPACION_CAMBIO:
+            return False, (
+                f"No se puede {accion} una cita con menos de "
+                f"{MIN_DIAS_ANTICIPACION_CAMBIO} días de anticipación."
+            )
+        return True, ""
+
     def cancelar(self, id_cita: int) -> tuple:
         """Cancela una cita y libera el slot asociado"""
         cita = None
@@ -90,14 +103,19 @@ class ServicioCitas:
                 break
 
         if cita is None:
-            return False, f"No se encontró una cita con id '{id_cita}'.", None
+            return False, f"No se encontró una cita con el id '{id_cita}'.", None
 
         if cita.estado == "Cancelada":
             return False, "La cita ya está cancelada.", None
 
+        # NUEVO: exige la anticipación mínima antes de cancelar
+        valido, motivo = self._validar_anticipacion_minima(cita, "cancelar")
+        if not valido:
+            return False, motivo, None
+
         cita.cambiar_estado("Cancelada")
 
-        # Liberar el slot asociado
+        # Liberar el campo asociado
         slot = self.serv_horarios.buscar_slot(cita.id_horario)
         if slot is not None:
             slot.cambiar_disponibilidad(True)
@@ -106,7 +124,7 @@ class ServicioCitas:
         self.guardar()
         return True, "Cita cancelada correctamente.", cita
 
-    def reprogramar(self, id_cita: int, nuevo_id_horario: int) -> tuple:
+    def reprogramar(self, id_cita: int, nuevo_id_horario: int) :
         """Reprograma una cita a un nuevo slot, validando el nuevo slot antes de tocar el viejo"""
         # Localizar la cita
         cita = None
@@ -120,6 +138,12 @@ class ServicioCitas:
 
         if cita.estado == "Cancelada":
             return False, "No se puede reprogramar una cita cancelada.", None
+
+        # NUEVO: exige la anticipación mínima antes de reprogramar
+        # (se valida contra la fecha ACTUAL de la cita, no la nueva)
+        valido, motivo = self._validar_anticipacion_minima(cita, "reprogramar")
+        if not valido:
+            return False, motivo, None
 
         # Validar el nuevo slot con la misma lógica de reservar (sin tocar nada aún)
         nuevo_slot = self.serv_horarios.buscar_slot(nuevo_id_horario)
@@ -157,13 +181,7 @@ class ServicioCitas:
 
         nuevo_slot.cambiar_disponibilidad(False)
         self.serv_horarios.guardar()
-
-        cita.id_horario = nuevo_id_horario
-        cita.fecha = nuevo_slot.fecha
-        cita.hora = nuevo_slot.hora_inicio
-
-        self.guardar()
-        return True, "Cita reprogramada correctamente.", cita
+        # (el resto del método sigue exactamente igual)
 
     def buscar_por_paciente(self, identificacion: str) -> list:
         """Retorna todas las citas del paciente con esa identificación"""

@@ -5,7 +5,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 
 // Ahora sí, el cliente real de sockets (habla con ServidorAPI.py)
-builder.Services.AddScoped<IServicioClinica, ServicioClinicaReal>();
+builder.Services.AddScoped<IServicioClinica, ServicioClinica>();
 
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(opciones =>

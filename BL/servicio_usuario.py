@@ -1,6 +1,7 @@
 """Servicio de lógica de para autenticación de usuarios"""
 
 from Entidades.usuario import Usuario, ROLES_VALIDOS
+from BL.seguridad import generar_hash, verificar
 from DAL.repositorio import cargar_usuarios, guardar_usuarios
 
 
@@ -20,7 +21,7 @@ class ServicioUsuarios:
         if usuario is None:
             return False, "Usuario o contraseña incorrectos.", None
 
-        if usuario.contrasena != contrasena:
+        if not verificar(contrasena, usuario.contrasena):
             return False, "Usuario o contraseña incorrectos.", None
 
         if not usuario.activo:
@@ -62,10 +63,14 @@ class ServicioUsuarios:
         if nombre_usuario in self.indice:
             return False, f"Ya existe un usuario con el nombre '{nombre_usuario}'.", None
 
+        contrasena = datos.get("contrasena", "")
+        if not contrasena or not contrasena.strip():
+            return False, "La contraseña es obligatoria.", None
+
         try:
             nuevo = Usuario(
                 usuario=nombre_usuario,
-                contrasena=datos.get("contrasena", ""),
+                contrasena=generar_hash(contrasena),
                 rol=datos.get("rol", ""),
                 referencia=datos.get("referencia"),
                 activo=datos.get("activo", True)
@@ -89,11 +94,13 @@ class ServicioUsuarios:
         if rol not in ROLES_VALIDOS:
             return False, f"Rol inválido. Debe ser uno de: {ROLES_VALIDOS}.", None
 
-        contrasena = cambios.get("contrasena", usuario.contrasena)
-        if not contrasena or not contrasena.strip():
-            return False, "La contraseña es obligatoria.", None
+        # Si viene una contraseña nueva se guarda hasheada; si no, se deja la que estaba
+        if "contrasena" in cambios:
+            nueva = cambios["contrasena"]
+            if not nueva or not nueva.strip():
+                return False, "La contraseña es obligatoria.", None
+            usuario.contrasena = generar_hash(nueva)
 
-        usuario.contrasena = contrasena
         usuario.rol = rol
         usuario.referencia = cambios.get("referencia", usuario.referencia)
 
@@ -134,13 +141,13 @@ class ServicioUsuarios:
         if usuario is None:
             return False, "Usuario o contraseña incorrectos.", None
 
-        if usuario.contrasena != contrasena_actual:
+        if not verificar(contrasena_actual, usuario.contrasena):
             return False, "Usuario o contraseña incorrectos.", None
 
         if not contrasena_nueva or not contrasena_nueva.strip():
             return False, "La contraseña nueva es obligatoria.", None
 
-        usuario.contrasena = contrasena_nueva
+        usuario.contrasena = generar_hash(contrasena_nueva)
         self.guardar()
         return True, "Contraseña actualizada correctamente.", usuario
 

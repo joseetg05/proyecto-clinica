@@ -1,0 +1,37 @@
+﻿@model List<ProyectoClinicaWeb.Models.Medico>
+@{
+    ViewData["Title"] = "Médicos";
+}
+
+<h2 class="mt-4">Médicos</h2>
+
+@if (TempData["MensajeExito"] != null)
+{
+    <div class="alert alert-success">@TempData["MensajeExito"]</div>
+}
+@if (TempData["MensajeError"] != null)
+{
+    <div class="alert alert-danger">@TempData["MensajeError"]</div>
+}
+
+<a asp-action="RegistrarMedico" class="btn btn-primary mb-3">+ Registrar médico</a>
+
+<table class="table">
+    <thead><tr><th>Código</th><th>Nombre</th><th>Correo clínica</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var m in Model)
+        {
+            <tr>
+                <td>@m.Codigo</td>
+                <td>@m.NombreCompleto</td>
+                <td>@m.CorreoClinica</td>
+                <td>
+                    <form asp-action="DesactivarMedico" method="post" class="d-inline">
+                        <input type="hidden" name="codigo" value="@m.Codigo" />
+                        <button type="submit" class="btn btn-danger btn-sm">Desactivar</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

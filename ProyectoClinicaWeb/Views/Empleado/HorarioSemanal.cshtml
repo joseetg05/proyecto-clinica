@@ -1,0 +1,23 @@
+﻿@model ProyectoClinicaWeb.Models.BuscarMedicoViewModel
+@{
+    ViewData["Title"] = "Horario semanal";
+}
+
+<h2 class="mt-4">Buscar médico</h2>
+
+@if (TempData["MensajeError"] != null)
+{
+    <div class="alert alert-danger">@TempData["MensajeError"]</div>
+}
+
+<form asp-action="HorarioSemanal" method="post" style="max-width: 480px">
+    <div class="mb-3">
+        <label class="form-label">Nombre</label>
+        <input asp-for="Nombre" class="form-control" placeholder="Ej: Ana" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Identificación</label>
+        <input asp-for="Identificacion" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-primary">Buscar</button>
+</form>
