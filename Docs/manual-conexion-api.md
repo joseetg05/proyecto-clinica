@@ -67,6 +67,13 @@ mongosh --file Datos\mongo\script.js
 
 SQL Server: ejecutar `Datos/sql/script.sql`.
 
+Si la base ya tenía usuarios creados con una versión anterior, hay que
+convertir sus contraseñas a hash una sola vez:
+
+```
+python migrar_contrasenas.py
+```
+
 Ojo: `script.js` borra las colecciones antes de crearlas.
 
 Si una de las dos bases no está levantada, el servidor igual arranca. Las
@@ -291,8 +298,11 @@ Los listados esconden los eliminados. Para verlos:
 ```
 
 Los roles válidos son `Cliente`, `Administrador`, `Recepcionista` y `Medico`.
-Las respuestas nunca incluyen la contraseña. Una cuenta eliminada no puede
-iniciar sesión.
+Una cuenta eliminada no puede iniciar sesión.
+
+La contraseña se manda **normal, como la escribió el usuario**. El servidor la
+guarda hasheada (PBKDF2-SHA256 con sal), así que en la base nunca queda el
+texto plano. Ninguna respuesta devuelve la contraseña ni el hash.
 
 ### Abrir agenda de un médico
 
