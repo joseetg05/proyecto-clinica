@@ -1,23 +1,34 @@
-﻿@model ProyectoClinicaWeb.Models.BuscarMedicoViewModel
+@model ProyectoClinicaWeb.Models.BuscarMedicoViewModel
 @{
-    ViewData["Title"] = "Horario semanal";
+    ViewData["Pretitulo"] = "Horarios";
+    ViewData["Title"] = "Buscar médico";
+    ViewData["Descripcion"] = "Busque por nombre o identificación para ver su agenda de la semana.";
 }
 
-<h2 class="mt-4">Buscar médico</h2>
-
-@if (TempData["MensajeError"] != null)
-{
-    <div class="alert alert-danger">@TempData["MensajeError"]</div>
-}
-
-<form asp-action="HorarioSemanal" method="post" style="max-width: 480px">
-    <div class="mb-3">
-        <label class="form-label">Nombre</label>
-        <input asp-for="Nombre" class="form-control" placeholder="Ej: Ana" />
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="HorarioSemanal" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre</label>
+                        <div class="input-icon">
+                            <span class="input-icon-addon"><i class="ti ti-search"></i></span>
+                            <input asp-for="Nombre" class="form-control" placeholder="Ej: Ana" />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Identificación</label>
+                        <input asp-for="Identificacion" class="form-control" />
+                    </div>
+                    <div class="form-footer">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="ti ti-search me-1"></i>
+                            Buscar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
-    <div class="mb-3">
-        <label class="form-label">Identificación</label>
-        <input asp-for="Identificacion" class="form-control" />
-    </div>
-    <button type="submit" class="btn btn-primary">Buscar</button>
-</form>
+</div>

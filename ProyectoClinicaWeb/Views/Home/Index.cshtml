@@ -1,8 +1,57 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Clínica Salud y Bienestar";
+    ViewData["Descripcion"] = "Sistema de gestión de citas médicas, horarios y facturación.";
 }
 
-<div class="text-center">
-    <h1 class="display-4"></h1>
-    <p>Learn about <a href=""></a>.</p>
+<div class="row row-cards">
+    <div class="col-md-6 col-lg-4">
+        <div class="card card-link">
+            <div class="card-body text-center">
+                <span class="avatar avatar-lg bg-primary-lt mb-3">
+                    <i class="ti ti-calendar-plus fs-1"></i>
+                </span>
+                <h3 class="card-title">Agende su cita</h3>
+                <p class="text-secondary">
+                    Consulte los médicos por especialidad y reserve el horario que más le convenga.
+                </p>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-primary">
+                    Iniciar sesión
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card card-link">
+            <div class="card-body text-center">
+                <span class="avatar avatar-lg bg-green-lt mb-3">
+                    <i class="ti ti-user-plus fs-1"></i>
+                </span>
+                <h3 class="card-title">¿Primera vez?</h3>
+                <p class="text-secondary">
+                    Cree su cuenta de cliente en un minuto y empiece a agendar.
+                </p>
+                <a asp-controller="Account" asp-action="Registro" class="btn btn-outline-primary">
+                    Crear cuenta
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card card-link">
+            <div class="card-body text-center">
+                <span class="avatar avatar-lg bg-azure-lt mb-3">
+                    <i class="ti ti-stethoscope fs-1"></i>
+                </span>
+                <h3 class="card-title">Nuestros médicos</h3>
+                <p class="text-secondary">
+                    Contamos con especialistas en distintas áreas, con horarios disponibles cada semana.
+                </p>
+                <a asp-controller="Medico" asp-action="Index" class="btn btn-outline-primary">
+                    Ver especialidades
+                </a>
+            </div>
+        </div>
+    </div>
 </div>

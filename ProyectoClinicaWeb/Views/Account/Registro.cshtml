@@ -1,75 +1,92 @@
-﻿@model ProyectoClinicaWeb.Models.RegistroClienteViewModel
+@model ProyectoClinicaWeb.Models.RegistroClienteViewModel
 @{
     ViewData["Title"] = "Crear cuenta";
+    ViewData["Contenedor"] = "container-normal";
+    Layout = "_LayoutAcceso";
 }
 
-<div class="row justify-content-center mt-5">
-    <div class="col-md-6">
-        <h2 class="mb-4">Crear cuenta de cliente</h2>
+<form asp-action="Registro" method="post" class="card card-md" autocomplete="off">
+    <div class="card-body">
+        <h2 class="h2 text-center mb-4">Crear cuenta de cliente</h2>
 
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
-        <form asp-action="Registro" method="post">
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label asp-for="Identificacion" class="form-label"></label>
-                    <input asp-for="Identificacion" class="form-control" />
-                    <span asp-validation-for="Identificacion" class="text-danger"></span>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label asp-for="Nacionalidad" class="form-label"></label>
-                    <input asp-for="Nacionalidad" class="form-control" />
-                    <span asp-validation-for="Nacionalidad" class="text-danger"></span>
-                </div>
+        <h3 class="card-title mt-4">Datos personales</h3>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Identificacion" class="form-label">Identificación</label>
+                <input asp-for="Identificacion" class="form-control" />
+                <span asp-validation-for="Identificacion" class="text-danger small"></span>
             </div>
-
-            <div class="row">
-                <div class="col-md-4 mb-3">
-                    <label asp-for="Nombre" class="form-label"></label>
-                    <input asp-for="Nombre" class="form-control" />
-                    <span asp-validation-for="Nombre" class="text-danger"></span>
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label asp-for="Apellido1" class="form-label"></label>
-                    <input asp-for="Apellido1" class="form-control" />
-                    <span asp-validation-for="Apellido1" class="text-danger"></span>
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label asp-for="Apellido2" class="form-label"></label>
-                    <input asp-for="Apellido2" class="form-control" />
-                </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="Nacionalidad" class="form-label">Nacionalidad</label>
+                <input asp-for="Nacionalidad" class="form-control" />
+                <span asp-validation-for="Nacionalidad" class="text-danger small"></span>
             </div>
+        </div>
 
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label asp-for="Telefono" class="form-label"></label>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label asp-for="Nombre" class="form-label">Nombre</label>
+                <input asp-for="Nombre" class="form-control" />
+                <span asp-validation-for="Nombre" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label asp-for="Apellido1" class="form-label">Primer apellido</label>
+                <input asp-for="Apellido1" class="form-control" />
+                <span asp-validation-for="Apellido1" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label asp-for="Apellido2" class="form-label">Segundo apellido</label>
+                <input asp-for="Apellido2" class="form-control" />
+            </div>
+        </div>
+
+        <h3 class="card-title mt-4">Contacto</h3>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Telefono" class="form-label">Teléfono</label>
+                <div class="input-icon">
+                    <span class="input-icon-addon"><i class="ti ti-phone"></i></span>
                     <input asp-for="Telefono" class="form-control" />
-                    <span asp-validation-for="Telefono" class="text-danger"></span>
                 </div>
-                <div class="col-md-6 mb-3">
-                    <label asp-for="Correo" class="form-label"></label>
+                <span asp-validation-for="Telefono" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="Correo" class="form-label">Correo electrónico</label>
+                <div class="input-icon">
+                    <span class="input-icon-addon"><i class="ti ti-mail"></i></span>
                     <input asp-for="Correo" class="form-control" />
-                    <span asp-validation-for="Correo" class="text-danger"></span>
                 </div>
+                <span asp-validation-for="Correo" class="text-danger small"></span>
             </div>
+        </div>
 
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label asp-for="Contrasena" class="form-label"></label>
-                    <input asp-for="Contrasena" class="form-control" />
-                    <span asp-validation-for="Contrasena" class="text-danger"></span>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label asp-for="ConfirmarContrasena" class="form-label"></label>
-                    <input asp-for="ConfirmarContrasena" class="form-control" />
-                    <span asp-validation-for="ConfirmarContrasena" class="text-danger"></span>
-                </div>
+        <h3 class="card-title mt-4">Acceso</h3>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Contrasena" class="form-label">Contraseña</label>
+                <input asp-for="Contrasena" type="password" class="form-control" />
+                <span asp-validation-for="Contrasena" class="text-danger small"></span>
             </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="ConfirmarContrasena" class="form-label">Confirmar contraseña</label>
+                <input asp-for="ConfirmarContrasena" type="password" class="form-control" />
+                <span asp-validation-for="ConfirmarContrasena" class="text-danger small"></span>
+            </div>
+        </div>
 
-            <button type="submit" class="btn btn-primary">Crear cuenta</button>
-            <a asp-action="Login" class="btn btn-link">Ya tengo cuenta</a>
-        </form>
+        <div class="form-footer">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="ti ti-user-plus me-1"></i>
+                Crear cuenta
+            </button>
+        </div>
     </div>
+</form>
+
+<div class="text-center text-secondary mt-3">
+    ¿Ya tiene cuenta? <a asp-action="Login">Inicie sesión</a>
 </div>
 
 @section Scripts {

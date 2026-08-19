@@ -1,44 +1,65 @@
-﻿@model ProyectoClinicaWeb.Models.LoginViewModel
+@model ProyectoClinicaWeb.Models.LoginViewModel
 @{
     ViewData["Title"] = "Iniciar sesión";
+    Layout = "_LayoutAcceso";
 }
 
-<div class="row justify-content-center mt-5">
-    <div class="col-md-5">
-        <h2 class="mb-4">Iniciar sesión</h2>
+<form asp-action="Login" method="post" class="card card-md" autocomplete="off">
+    <div class="card-body">
+        <h2 class="h2 text-center mb-4">Ingrese a su cuenta</h2>
 
         @* Muestra errores generales (usuario/contraseña incorrectos, cuenta inactiva, etc.) *@
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
-        <form asp-action="Login" method="post">
-            <div class="mb-3">
-                <label class="form-label">Tipo de usuario</label>
-                <div>
-                    <label class="me-3">
-                        <input type="radio" asp-for="TipoUsuario" value="Cliente" checked /> Cliente
-                    </label>
-                    <label>
-                        <input type="radio" asp-for="TipoUsuario" value="Empleado" /> Empleado
-                    </label>
-                </div>
+        <div class="mb-3">
+            <label class="form-label">Tipo de usuario</label>
+            <div class="form-selectgroup">
+                <label class="form-selectgroup-item">
+                    <input type="radio" asp-for="TipoUsuario" value="Cliente" class="form-selectgroup-input" checked />
+                    <span class="form-selectgroup-label">
+                        <i class="ti ti-user me-1"></i>
+                        Cliente
+                    </span>
+                </label>
+                <label class="form-selectgroup-item">
+                    <input type="radio" asp-for="TipoUsuario" value="Empleado" class="form-selectgroup-input" />
+                    <span class="form-selectgroup-label">
+                        <i class="ti ti-id-badge-2 me-1"></i>
+                        Empleado
+                    </span>
+                </label>
             </div>
+        </div>
 
-            <div class="mb-3">
-                <label asp-for="Identificacion" class="form-label"></label>
-                <input asp-for="Identificacion" class="form-control" />
-                <span asp-validation-for="Identificacion" class="text-danger"></span>
+        <div class="mb-3">
+            <label asp-for="Identificacion" class="form-label">Usuario</label>
+            <div class="input-icon">
+                <span class="input-icon-addon"><i class="ti ti-user"></i></span>
+                <input asp-for="Identificacion" class="form-control" placeholder="Nombre de usuario" />
             </div>
+            <span asp-validation-for="Identificacion" class="text-danger small"></span>
+        </div>
 
-            <div class="mb-3">
-                <label asp-for="Contrasena" class="form-label"></label>
-                <input asp-for="Contrasena" class="form-control" />
-                <span asp-validation-for="Contrasena" class="text-danger"></span>
+        <div class="mb-3">
+            <label asp-for="Contrasena" class="form-label">Contraseña</label>
+            <div class="input-icon">
+                <span class="input-icon-addon"><i class="ti ti-lock"></i></span>
+                <input asp-for="Contrasena" type="password" class="form-control" placeholder="Contraseña" />
             </div>
+            <span asp-validation-for="Contrasena" class="text-danger small"></span>
+        </div>
 
-            <button type="submit" class="btn btn-primary">Ingresar</button>
-            <a asp-action="Registro" class="btn btn-link">¿No tiene cuenta? Regístrese aquí</a>
-        </form>
+        <div class="form-footer">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="ti ti-login me-1"></i>
+                Ingresar
+            </button>
+        </div>
     </div>
+</form>
+
+<div class="text-center text-secondary mt-3">
+    ¿No tiene cuenta? <a asp-action="Registro">Regístrese aquí</a>
 </div>
 
 @section Scripts {

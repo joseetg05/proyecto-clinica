@@ -1,21 +1,35 @@
-﻿@model List<ProyectoClinicaWeb.Models.Especialidad>
+@model List<ProyectoClinicaWeb.Models.Especialidad>
 @{
-    ViewData["Title"] = "Especialidades";
+    ViewData["Pretitulo"] = "Agendar cita";
+    ViewData["Title"] = "Elija una especialidad";
 }
-
-<h2 class="mt-4">Elija una especialidad</h2>
 
 @if (!Model.Any())
 {
-    <p class="text-muted">No hay especialidades registradas todavía.</p>
+    <div class="card">
+        <div class="empty">
+            <div class="empty-icon"><i class="ti ti-heartbeat fs-1"></i></div>
+            <p class="empty-title">No hay especialidades registradas</p>
+            <p class="empty-subtitle text-secondary">Vuelva a intentarlo más tarde.</p>
+        </div>
+    </div>
 }
-
-<div class="list-group mt-3">
-    @foreach (var especialidad in Model)
-    {
-        <a asp-action="PorEspecialidad" asp-route-id="@especialidad.IdEspecialidad"
-           class="list-group-item list-group-item-action">
-            @especialidad.Nombre
-        </a>
-    }
-</div>
+else
+{
+    <div class="row row-cards">
+        @foreach (var especialidad in Model)
+        {
+            <div class="col-md-6 col-lg-3">
+                <a asp-action="PorEspecialidad" asp-route-id="@especialidad.IdEspecialidad"
+                   class="card card-link text-decoration-none">
+                    <div class="card-body text-center">
+                        <span class="avatar avatar-lg bg-primary-lt mb-3">
+                            <i class="ti ti-heartbeat fs-1"></i>
+                        </span>
+                        <h3 class="card-title mb-0">@especialidad.Nombre</h3>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+}

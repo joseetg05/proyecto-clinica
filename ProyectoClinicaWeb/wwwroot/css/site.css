@@ -1,31 +1,25 @@
-html {
-  font-size: 14px;
+/* Ajustes propios sobre Tabler */
+
+/* El resumen de validación se renderiza siempre, aunque no haya errores.
+   Se oculta cuando está vacío para que no quede una franja roja en blanco. */
+.validation-summary-valid {
+    display: none;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+.validation-summary-errors ul {
+    margin-bottom: 0;
+    padding-left: 1.2rem;
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+/* La marca de la barra lateral no debe verse como un enlace */
+.navbar-brand a:hover {
+    text-decoration: none;
 }
 
-html {
-  position: relative;
-  min-height: 100%;
-}
-
-body {
-  margin-bottom: 60px;
-}
-
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
-}
-
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+/* La marca de la clínica es larga: se deja en dos líneas para que no se salga
+   de la barra lateral. */
+.navbar-brand .marca-texto {
+    font-size: 1rem;
+    line-height: 1.2;
+    white-space: normal;
 }

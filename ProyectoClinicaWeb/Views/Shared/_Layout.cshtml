@@ -1,79 +1,242 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+@{
+    // Datos de la sesión que guarda AccountController al hacer login
+    var identificacionSesion = Context.Session.GetString("Identificacion");
+    var tipoUsuarioSesion = Context.Session.GetString("TipoUsuario");
+    var haySesion = !string.IsNullOrEmpty(identificacionSesion);
+
+    // Se usan para marcar cuál opción del menú está activa
+    var controladorActual = ViewContext.RouteData.Values["controller"]?.ToString();
+    var accionActual = ViewContext.RouteData.Values["action"]?.ToString();
+
+    // Devuelve la clase "active" si la opción del menú es la página que se está viendo
+    string Activo(string controlador, string accion = "")
+    {
+        if (controladorActual != controlador)
+        {
+            return "";
+        }
+        if (accion != "" && accionActual != accion)
+        {
+            return "";
+        }
+        return "active";
+    }
+}
+<!DOCTYPE html>
+<html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - ProyectoClinicaWeb</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <title>@ViewData["Title"] - Clínica Salud y Bienestar</title>
+    <link rel="stylesheet" href="~/lib/tabler/css/tabler.min.css" />
+    <link rel="stylesheet" href="~/lib/tabler/css/tabler-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ProyectoClinicaWeb.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+    <div class="page">
+        @* --- Barra lateral: las opciones cambian según quién inició sesión --- *@
+        <aside class="navbar navbar-vertical navbar-expand-lg" data-bs-theme="dark">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">ProyectoClinicaWeb</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-lateral">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
 
-                    @{
-                        // Se lee directamente de la sesión que guarda AccountController al hacer login
-                        var identificacionSesion = Context.Session.GetString("Identificacion");
-                        var tipoUsuarioSesion = Context.Session.GetString("TipoUsuario");
-                        var haySesion = !string.IsNullOrEmpty(identificacionSesion);
-                    }
+                <h1 class="navbar-brand navbar-brand-autodark">
+                    <a asp-controller="Home" asp-action="Index" class="d-flex align-items-center text-decoration-none">
+                        <i class="ti ti-stethoscope text-primary fs-1 me-2"></i>
+                        <span class="text-white marca-texto">Clínica Salud<br />y Bienestar</span>
+                    </a>
+                </h1>
 
-                    <ul class="navbar-nav">
-                        @if (haySesion)
+                <div class="collapse navbar-collapse" id="menu-lateral">
+                    <ul class="navbar-nav pt-lg-3">
+                        @if (haySesion && tipoUsuarioSesion == "Empleado")
                         {
-                            <li class="nav-item d-flex align-items-center me-3">
-                                <span class="text-muted">
-                                    @tipoUsuarioSesion: <strong>@identificacionSesion</strong>
-                                </span>
+                            <li class="nav-item @Activo("Empleado", "Index")">
+                                <a class="nav-link" asp-controller="Empleado" asp-action="Index">
+                                    <span class="nav-link-icon"><i class="ti ti-home"></i></span>
+                                    <span class="nav-link-title">Inicio</span>
+                                </a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Logout">Cerrar sesión</a>
+                            <li class="nav-item @Activo("Empleado", "Usuarios")">
+                                <a class="nav-link" asp-controller="Empleado" asp-action="Usuarios">
+                                    <span class="nav-link-icon"><i class="ti ti-users"></i></span>
+                                    <span class="nav-link-title">Clientes y empleados</span>
+                                </a>
+                            </li>
+                            <li class="nav-item @Activo("Empleado", "Medicos")">
+                                <a class="nav-link" asp-controller="Empleado" asp-action="Medicos">
+                                    <span class="nav-link-icon"><i class="ti ti-user-heart"></i></span>
+                                    <span class="nav-link-title">Médicos</span>
+                                </a>
+                            </li>
+                            <li class="nav-item @Activo("Empleado", "Especialidades")">
+                                <a class="nav-link" asp-controller="Empleado" asp-action="Especialidades">
+                                    <span class="nav-link-icon"><i class="ti ti-heartbeat"></i></span>
+                                    <span class="nav-link-title">Especialidades</span>
+                                </a>
+                            </li>
+                            <li class="nav-item @Activo("Empleado", "GenerarHorarios")">
+                                <a class="nav-link" asp-controller="Empleado" asp-action="GenerarHorarios">
+                                    <span class="nav-link-icon"><i class="ti ti-clock-plus"></i></span>
+                                    <span class="nav-link-title">Generar horarios</span>
+                                </a>
+                            </li>
+                            <li class="nav-item @Activo("Empleado", "HorarioSemanal")">
+                                <a class="nav-link" asp-controller="Empleado" asp-action="HorarioSemanal">
+                                    <span class="nav-link-icon"><i class="ti ti-calendar-week"></i></span>
+                                    <span class="nav-link-title">Horario semanal</span>
+                                </a>
+                            </li>
+                        }
+                        else if (haySesion)
+                        {
+                            <li class="nav-item @Activo("Cliente")">
+                                <a class="nav-link" asp-controller="Cliente" asp-action="Index">
+                                    <span class="nav-link-icon"><i class="ti ti-home"></i></span>
+                                    <span class="nav-link-title">Inicio</span>
+                                </a>
+                            </li>
+                            <li class="nav-item @Activo("Medico")">
+                                <a class="nav-link" asp-controller="Medico" asp-action="Index">
+                                    <span class="nav-link-icon"><i class="ti ti-calendar-plus"></i></span>
+                                    <span class="nav-link-title">Agendar cita</span>
+                                </a>
+                            </li>
+                            <li class="nav-item @Activo("Cita")">
+                                <a class="nav-link" asp-controller="Cita" asp-action="Index">
+                                    <span class="nav-link-icon"><i class="ti ti-calendar-check"></i></span>
+                                    <span class="nav-link-title">Mis citas</span>
+                                </a>
                             </li>
                         }
                         else
                         {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Login">Iniciar sesión</a>
+                            <li class="nav-item @Activo("Home", "Index")">
+                                <a class="nav-link" asp-controller="Home" asp-action="Index">
+                                    <span class="nav-link-icon"><i class="ti ti-home"></i></span>
+                                    <span class="nav-link-title">Inicio</span>
+                                </a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Registro">Registrarse</a>
+                            <li class="nav-item @Activo("Account", "Login")">
+                                <a class="nav-link" asp-controller="Account" asp-action="Login">
+                                    <span class="nav-link-icon"><i class="ti ti-login"></i></span>
+                                    <span class="nav-link-title">Iniciar sesión</span>
+                                </a>
+                            </li>
+                            <li class="nav-item @Activo("Account", "Registro")">
+                                <a class="nav-link" asp-controller="Account" asp-action="Registro">
+                                    <span class="nav-link-icon"><i class="ti ti-user-plus"></i></span>
+                                    <span class="nav-link-title">Crear cuenta</span>
+                                </a>
                             </li>
                         }
                     </ul>
                 </div>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+        </aside>
+
+        @* --- Barra superior: quién está conectado --- *@
+        <header class="navbar navbar-expand-md d-print-none">
+            <div class="container-xl">
+                <div class="navbar-nav flex-row order-md-last ms-auto">
+                    @if (haySesion)
+                    {
+                        <div class="nav-item d-flex align-items-center me-3">
+                            <span class="avatar avatar-sm bg-primary-lt me-2">
+                                <i class="ti ti-user"></i>
+                            </span>
+                            <div class="d-none d-xl-block">
+                                <div>@identificacionSesion</div>
+                                <div class="mt-1 small text-secondary">@tipoUsuarioSesion</div>
+                            </div>
+                        </div>
+                        <div class="nav-item">
+                            <a class="btn btn-outline-secondary" asp-controller="Account" asp-action="Logout">
+                                <i class="ti ti-logout me-1"></i>
+                                Cerrar sesión
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="nav-item">
+                            <a class="btn btn-primary" asp-controller="Account" asp-action="Login">
+                                <i class="ti ti-login me-1"></i>
+                                Iniciar sesión
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </header>
+
+        <div class="page-wrapper">
+            @* Encabezado de la página: el título sale del ViewData de cada vista *@
+            <div class="page-header d-print-none">
+                <div class="container-xl">
+                    <div class="row g-2 align-items-center">
+                        <div class="col">
+                            @if (ViewData["Pretitulo"] != null)
+                            {
+                                <div class="page-pretitle">@ViewData["Pretitulo"]</div>
+                            }
+                            <h2 class="page-title">@ViewData["Title"]</h2>
+                            @if (ViewData["Descripcion"] != null)
+                            {
+                                <div class="text-secondary mt-1">@ViewData["Descripcion"]</div>
+                            }
+                        </div>
+                        <div class="col-auto ms-auto d-print-none">
+                            @await RenderSectionAsync("Acciones", required: false)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="page-body">
+                <div class="container-xl">
+                    @* Mensajes de éxito y error, iguales para todas las pantallas *@
+                    @if (TempData["MensajeExito"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible" role="alert">
+                            <div class="d-flex">
+                                <i class="ti ti-circle-check me-2 fs-3"></i>
+                                <div>@TempData["MensajeExito"]</div>
+                            </div>
+                            <a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>
+                        </div>
+                    }
+                    @if (TempData["MensajeError"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible" role="alert">
+                            <div class="d-flex">
+                                <i class="ti ti-alert-triangle me-2 fs-3"></i>
+                                <div>@TempData["MensajeError"]</div>
+                            </div>
+                            <a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>
+                        </div>
+                    }
+
+                    @RenderBody()
+                </div>
+            </div>
+
+            <footer class="footer footer-transparent d-print-none">
+                <div class="container-xl">
+                    <div class="row text-center align-items-center">
+                        <div class="col-12 text-secondary">
+                            &copy; 2026 Clínica Salud y Bienestar
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - ProyectoClinicaWeb - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/tabler/js/tabler.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

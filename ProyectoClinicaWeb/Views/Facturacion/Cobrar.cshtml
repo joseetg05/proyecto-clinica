@@ -1,29 +1,63 @@
-﻿@model List<ProyectoClinicaWeb.Models.Servicio>
+@model List<ProyectoClinicaWeb.Models.Servicio>
 @{
-    ViewData["Title"] = "Cobrar cita";
+    ViewData["Pretitulo"] = "Facturación";
+    ViewData["Title"] = "Cobrar cita #" + ViewBag.IdCita;
+    ViewData["Descripcion"] = "Indique la cantidad de cada servicio brindado en la cita.";
 }
-
-<h2 class="mt-4">Registrar servicios de la cita #@ViewBag.IdCita</h2>
 
 <form asp-action="GenerarFactura" method="post">
     <input type="hidden" name="idCita" value="@ViewBag.IdCita" />
-    <table class="table mt-3">
-        <thead><tr><th>Servicio</th><th>Precio</th><th>Cantidad</th></tr></thead>
-        <tbody>
-            @for (int i = 0; i < Model.Count; i++)
-            {
-                <tr>
-                    <td>
-                        @Model[i].Nombre
-                        <input type="hidden" name="lineas[@i].IdServicio" value="@Model[i].IdServicio" />
-                    </td>
-                    <td>₡@Model[i].Precio.ToString("N2")</td>
-                    <td>
-                        <input type="number" name="lineas[@i].Cantidad" value="0" min="0" class="form-control" style="width: 80px" />
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-    <button type="submit" class="btn btn-primary">Generar factura</button>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Servicios disponibles</h3>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="empty">
+                <div class="empty-icon"><i class="ti ti-package-off fs-1"></i></div>
+                <p class="empty-title">No hay servicios activos</p>
+                <p class="empty-subtitle text-secondary">Registre servicios antes de facturar.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>Servicio</th>
+                            <th>Precio</th>
+                            <th class="w-1">Cantidad</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.Count; i++)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@Model[i].Nombre</strong>
+                                    <div class="text-secondary small">@Model[i].Descripcion</div>
+                                    <input type="hidden" name="lineas[@i].IdServicio" value="@Model[i].IdServicio" />
+                                </td>
+                                <td class="text-nowrap">₡@Model[i].Precio.ToString("N2")</td>
+                                <td>
+                                    <input type="number" name="lineas[@i].Cantidad" value="0" min="0"
+                                           class="form-control" style="width: 90px" />
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card-footer text-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="ti ti-file-invoice me-1"></i>
+                    Generar factura
+                </button>
+            </div>
+        }
+    </div>
 </form>

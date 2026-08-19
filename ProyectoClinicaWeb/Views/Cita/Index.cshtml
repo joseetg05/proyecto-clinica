@@ -1,61 +1,105 @@
-﻿@model List<ProyectoClinicaWeb.Models.Cita>
+@model List<ProyectoClinicaWeb.Models.Cita>
 @{
-    ViewData["Title"] = "Mis citas";
+    ViewData["Pretitulo"] = "Mis citas";
+    ViewData["Title"] = "Historial de citas";
 }
 
-<h2 class="mt-4">Mis citas</h2>
-
-@if (TempData["MensajeExito"] != null)
-{
-    <div class="alert alert-success">@TempData["MensajeExito"]</div>
-}
-@if (TempData["MensajeError"] != null)
-{
-    <div class="alert alert-danger">@TempData["MensajeError"]</div>
+@section Acciones {
+    <a asp-controller="Medico" asp-action="Index" class="btn btn-primary">
+        <i class="ti ti-calendar-plus me-1"></i>
+        Agendar nueva cita
+    </a>
 }
 
-@if (!Model.Any())
-{
-    <p class="text-muted">Todavía no tiene citas agendadas.</p>
-}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">@Model.Count cita(s)</h3>
+    </div>
 
-<table class="table mt-3">
-    <thead>
-        <tr>
-            <th>Fecha</th>
-            <th>Hora</th>
-            <th>Médico</th>
-            <th>Estado</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var cita in Model)
-        {
-            <tr>
-                <td>@cita.Fecha</td>
-                <td>@cita.Hora</td>
-                <td>@cita.CodigoMedico</td>
-                <td>@cita.Estado</td>
-                <td>
-                    @if (cita.Estado == "Reservada")
+    @if (!Model.Any())
+    {
+        <div class="empty">
+            <div class="empty-icon"><i class="ti ti-calendar-off fs-1"></i></div>
+            <p class="empty-title">Todavía no tiene citas agendadas</p>
+            <p class="empty-subtitle text-secondary">
+                Elija una especialidad y reserve el horario que más le convenga.
+            </p>
+            <div class="empty-action">
+                <a asp-controller="Medico" asp-action="Index" class="btn btn-primary">
+                    <i class="ti ti-calendar-plus me-1"></i>
+                    Agendar mi primera cita
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Hora</th>
+                        <th>Médico</th>
+                        <th>Estado</th>
+                        <th class="w-1"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var cita in Model)
                     {
-                        <a asp-action="Reprogramar" asp-route-id="@cita.IdCita" class="btn btn-secondary btn-sm">Reprogramar</a>
-                        <form asp-action="Cancelar" method="post" class="d-inline">
-                            <input type="hidden" name="idCita" value="@cita.IdCita" />
-                            <button type="submit" class="btn btn-danger btn-sm">Cancelar</button>
-                        </form>
+                        <tr>
+                            <td>
+                                <i class="ti ti-calendar text-secondary me-1"></i>
+                                @cita.Fecha
+                            </td>
+                            <td>@cita.Hora</td>
+                            <td><span class="badge bg-blue-lt">@cita.CodigoMedico</span></td>
+                            <td>
+                                @if (cita.Estado == "Reservada")
+                                {
+                                    <span class="badge bg-azure-lt">Reservada</span>
+                                }
+                                else if (cita.Estado == "Completada")
+                                {
+                                    <span class="badge bg-green-lt">Completada</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary-lt">@cita.Estado</span>
+                                }
+                            </td>
+                            <td>
+                                @if (cita.Estado == "Reservada")
+                                {
+                                    <div class="btn-list flex-nowrap">
+                                        <a asp-action="Reprogramar" asp-route-id="@cita.IdCita"
+                                           class="btn btn-sm btn-outline-secondary">
+                                            <i class="ti ti-calendar-repeat me-1"></i>
+                                            Reprogramar
+                                        </a>
+                                        <form asp-action="Cancelar" method="post">
+                                            <input type="hidden" name="idCita" value="@cita.IdCita" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="ti ti-x me-1"></i>
+                                                Cancelar
+                                            </button>
+                                        </form>
+                                    </div>
+                                }
+                                else if (cita.Estado == "Completada")
+                                {
+                                    <a asp-controller="Facturacion" asp-action="VerFactura" asp-route-idCita="@cita.IdCita"
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="ti ti-file-invoice me-1"></i>
+                                        Ver factura
+                                    </a>
+                                }
+                            </td>
+                        </tr>
                     }
-                    else if (cita.Estado == "Completada")
-                    {
-                        <a asp-controller="Facturacion" asp-action="VerFactura" asp-route-idCita="@cita.IdCita" class="btn btn-outline-primary btn-sm">
-                            Ver factura
-                        </a>
-                    }
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
-
-<a asp-controller="Medico" asp-action="Index" class="btn btn-primary">Agendar nueva cita</a>
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
