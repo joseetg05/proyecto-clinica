@@ -1,3 +1,143 @@
+/* ---------------------------------------------------------------
+   Tema de la clínica
+   Se cambian las variables de Tabler para que todo el sistema use
+   los mismos colores y el mismo redondeo que las pantallas de acceso
+   --------------------------------------------------------------- */
+
+:root {
+    /* Azul de la marca */
+    --tblr-primary: #2554e8;
+    --tblr-primary-rgb: 37, 84, 232;
+    --tblr-link-color: #2554e8;
+    --tblr-link-color-rgb: 37, 84, 232;
+    --tblr-link-hover-color: #1d3fc4;
+
+    /* Turquesa de acento */
+    --clinica-acento: #16c5b8;
+
+    /* Fondo con un tinte azulado, no gris */
+    --tblr-body-bg: #f3f6fd;
+
+    /* Esquinas más redondeadas, como el panel de acceso */
+    --tblr-border-radius: 10px;
+    --tblr-border-radius-sm: 8px;
+    --tblr-border-radius-lg: 16px;
+    --tblr-border-radius-xl: 20px;
+}
+
+/* --- Barra lateral --- */
+
+.navbar-vertical {
+    background: linear-gradient(180deg, #1f44cf 0%, #17318f 100%);
+    border-right: 0;
+}
+
+.navbar-vertical .nav-link {
+    border-radius: 8px;
+    margin: 2px .5rem;
+    color: rgba(255, 255, 255, .78);
+}
+
+.navbar-vertical .nav-link:hover {
+    background: rgba(255, 255, 255, .1);
+    color: #ffffff;
+}
+
+.navbar-vertical .nav-item.active > .nav-link {
+    position: relative;
+    background: rgba(255, 255, 255, .16);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.navbar-vertical .nav-item.active > .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 20%;
+    bottom: 20%;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--clinica-acento);
+}
+
+/* La marca lleva el turquesa de acento, no el azul de la marca */
+.marca-icono,
+.acceso-marca .ti {
+    color: var(--clinica-acento);
+}
+
+/* --- Barra superior --- */
+
+.page > .navbar:not(.navbar-vertical) {
+    background: #ffffff;
+    border-bottom: 0;
+    box-shadow: 0 1px 3px rgba(20, 40, 100, .07);
+}
+
+/* --- Encabezado de página --- */
+
+.page-title {
+    color: #17255a;
+    font-weight: 700;
+}
+
+.page-pretitle {
+    color: var(--tblr-primary);
+    font-weight: 600;
+}
+
+/* --- Tarjetas --- */
+
+.card {
+    border: 0;
+    box-shadow: 0 2px 10px rgba(20, 40, 100, .07);
+}
+
+.card-link:hover {
+    box-shadow: 0 8px 22px rgba(20, 40, 100, .13);
+    transform: translateY(-2px);
+    transition: box-shadow .15s ease, transform .15s ease;
+}
+
+.card-header {
+    border-bottom-color: rgba(20, 40, 100, .07);
+}
+
+.card-title {
+    color: #17255a;
+}
+
+/* --- Botones y campos --- */
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.form-control,
+.form-select {
+    border-radius: 8px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--tblr-primary);
+    box-shadow: 0 0 0 3px rgba(37, 84, 232, .18);
+}
+
+/* --- Tablas --- */
+
+.card-table thead th {
+    background: #f7f9fe;
+    color: #55607a;
+    letter-spacing: .03em;
+}
+
+.table-vcenter tbody tr:hover {
+    background: rgba(37, 84, 232, .04);
+}
+
 /* Ajustes propios sobre Tabler */
 
 /* El resumen de validación se renderiza siempre, aunque no haya errores.
