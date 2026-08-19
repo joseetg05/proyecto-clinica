@@ -1,33 +1,57 @@
 @model ProyectoClinicaWeb.Models.BuscarMedicoViewModel
 @{
     ViewData["Pretitulo"] = "Horarios";
-    ViewData["Title"] = "Buscar médico";
-    ViewData["Descripcion"] = "Busque por nombre o identificación para ver su agenda de la semana.";
+    ViewData["Title"] = "Horario semanal";
+    ViewData["Descripcion"] = "Elija un médico para ver su agenda de la semana.";
+    var medicos = (List<ProyectoClinicaWeb.Models.Medico>)ViewBag.Medicos;
 }
 
 <div class="row justify-content-center">
     <div class="col-lg-6">
         <div class="card">
             <div class="card-body">
-                <form asp-action="HorarioSemanal" method="post">
-                    <div class="mb-3">
-                        <label class="form-label">Nombre</label>
-                        <div class="input-icon">
-                            <span class="input-icon-addon"><i class="ti ti-search"></i></span>
-                            <input asp-for="Nombre" class="form-control" placeholder="Ej: Ana" />
+                @if (!medicos.Any())
+                {
+                    <div class="empty">
+                        <div class="empty-icon"><i class="ti ti-user-off fs-1"></i></div>
+                        <p class="empty-title">No hay médicos registrados</p>
+                        <p class="empty-subtitle text-secondary">
+                            Registre un médico antes de consultar horarios.
+                        </p>
+                        <div class="empty-action">
+                            <a asp-action="RegistrarMedico" class="btn btn-primary">
+                                <i class="ti ti-plus me-1"></i>
+                                Registrar médico
+                            </a>
                         </div>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label">Identificación</label>
-                        <input asp-for="Identificacion" class="form-control" />
-                    </div>
-                    <div class="form-footer">
+                }
+                else
+                {
+                    @* Se va directo al detalle: la acción recibe el código por GET *@
+                    <form asp-action="HorarioSemanalDetalle" method="get">
+                        <div class="mb-3">
+                            <label class="form-label">Médico</label>
+                            <select name="codigo" class="form-select" required>
+                                @foreach (var m in medicos)
+                                {
+                                    <option value="@m.Codigo">@m.NombreCompleto (@m.Codigo)</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Semana de</label>
+                            <input type="date" name="fecha" class="form-control" />
+                            <small class="form-hint">Si lo deja vacío se muestra la semana actual.</small>
+                        </div>
+
                         <button type="submit" class="btn btn-primary w-100">
-                            <i class="ti ti-search me-1"></i>
-                            Buscar
+                            <i class="ti ti-calendar-week me-1"></i>
+                            Ver horario
                         </button>
-                    </div>
-                </form>
+                    </form>
+                }
             </div>
         </div>
     </div>

@@ -75,6 +75,47 @@
     box-shadow: 0 1px 3px rgba(20, 40, 100, .07);
 }
 
+/* Las tarjetas de una misma fila miden lo mismo, aunque el texto sea más
+   largo en unas que en otras: el botón queda pegado abajo */
+.row-cards > [class*="col"] > .card {
+    height: 100%;
+}
+
+.row-cards > [class*="col"] > .card > .card-body {
+    display: flex;
+    flex-direction: column;
+}
+
+.row-cards > [class*="col"] > .card > .card-body > .btn:last-child {
+    margin-top: auto;
+}
+
+/* --- Barra superior --- */
+
+.barra-usuario {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+
+.barra-usuario .avatar {
+    flex: none;
+}
+
+.barra-usuario-datos {
+    line-height: 1.2;
+}
+
+.barra-usuario-nombre {
+    font-weight: 600;
+    color: #17255a;
+}
+
+.barra-usuario-rol {
+    font-size: .75rem;
+    color: var(--tblr-secondary);
+}
+
 /* --- Encabezado de página --- */
 
 .page-title {
