@@ -4,62 +4,57 @@
     Layout = "_LayoutAcceso";
 }
 
-<form asp-action="Login" method="post" class="card card-md" autocomplete="off">
-    <div class="card-body">
-        <h2 class="h2 text-center mb-4">Ingrese a su cuenta</h2>
+<h1 class="h2 acceso-titulo">¡BIENVENIDO!</h1>
 
-        @* Muestra errores generales (usuario/contraseña incorrectos, cuenta inactiva, etc.) *@
-        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+@* Muestra errores generales (usuario/contraseña incorrectos, cuenta inactiva, etc.) *@
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
-        <div class="mb-3">
-            <label class="form-label">Tipo de usuario</label>
-            <div class="form-selectgroup">
-                <label class="form-selectgroup-item">
-                    <input type="radio" asp-for="TipoUsuario" value="Cliente" class="form-selectgroup-input" checked />
-                    <span class="form-selectgroup-label">
-                        <i class="ti ti-user me-1"></i>
-                        Cliente
-                    </span>
-                </label>
-                <label class="form-selectgroup-item">
-                    <input type="radio" asp-for="TipoUsuario" value="Empleado" class="form-selectgroup-input" />
-                    <span class="form-selectgroup-label">
-                        <i class="ti ti-id-badge-2 me-1"></i>
-                        Empleado
-                    </span>
-                </label>
-            </div>
+<form asp-action="Login" method="post" autocomplete="off">
+    <div class="mb-3">
+        <label class="form-label">Tipo de usuario</label>
+        <div class="form-selectgroup w-100">
+            <label class="form-selectgroup-item flex-fill">
+                <input type="radio" asp-for="TipoUsuario" value="Cliente" class="form-selectgroup-input" checked />
+                <span class="form-selectgroup-label w-100">
+                    <i class="ti ti-user me-1"></i>
+                    Cliente
+                </span>
+            </label>
+            <label class="form-selectgroup-item flex-fill">
+                <input type="radio" asp-for="TipoUsuario" value="Empleado" class="form-selectgroup-input" />
+                <span class="form-selectgroup-label w-100">
+                    <i class="ti ti-id-badge-2 me-1"></i>
+                    Empleado
+                </span>
+            </label>
         </div>
+    </div>
 
-        <div class="mb-3">
-            <label asp-for="Identificacion" class="form-label">Usuario</label>
-            <div class="input-icon">
-                <span class="input-icon-addon"><i class="ti ti-user"></i></span>
-                <input asp-for="Identificacion" class="form-control" placeholder="Nombre de usuario" />
-            </div>
-            <span asp-validation-for="Identificacion" class="text-danger small"></span>
+    <div class="mb-3">
+        <div class="input-icon">
+            <span class="input-icon-addon"><i class="ti ti-user"></i></span>
+            <input asp-for="Identificacion" class="form-control" placeholder="Su usuario" aria-label="Usuario" />
         </div>
+        <span asp-validation-for="Identificacion" class="text-danger small"></span>
+    </div>
 
-        <div class="mb-3">
-            <label asp-for="Contrasena" class="form-label">Contraseña</label>
-            <div class="input-icon">
-                <span class="input-icon-addon"><i class="ti ti-lock"></i></span>
-                <input asp-for="Contrasena" type="password" class="form-control" placeholder="Contraseña" />
-            </div>
-            <span asp-validation-for="Contrasena" class="text-danger small"></span>
+    <div class="mb-4">
+        <div class="input-icon">
+            <span class="input-icon-addon"><i class="ti ti-lock"></i></span>
+            <input asp-for="Contrasena" type="password" class="form-control" placeholder="Contraseña" aria-label="Contraseña" />
         </div>
+        <span asp-validation-for="Contrasena" class="text-danger small"></span>
+    </div>
 
-        <div class="form-footer">
-            <button type="submit" class="btn btn-primary w-100">
-                <i class="ti ti-login me-1"></i>
-                Ingresar
-            </button>
-        </div>
+    <div class="text-center">
+        <button type="submit" class="btn btn-primary btn-acceso">
+            Ingresar
+        </button>
     </div>
 </form>
 
-<div class="text-center text-secondary mt-3">
-    ¿No tiene cuenta? <a asp-action="Registro">Regístrese aquí</a>
+<div class="text-center mt-4">
+    <a asp-action="Registro">¿No tiene cuenta? Regístrese aquí</a>
 </div>
 
 @section Scripts {

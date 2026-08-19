@@ -1,8 +1,9 @@
 @{
-    // El formulario de registro es más ancho que el de login
-    var claseContenedor = ViewData["Contenedor"] as string ?? "container-tight";
+    // El registro necesita un panel más ancho que el login
+    var clasePanel = ViewData["PanelAncho"] != null ? "acceso-panel acceso-panel-ancho" : "acceso-panel";
 }
-@* Layout para las pantallas de acceso (login y registro): sin menú lateral, centrado *@
+@* Layout de las pantallas de acceso: panel partido, ilustración a la izquierda
+   y el formulario sobre una tarjeta translúcida a la derecha *@
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -14,16 +15,22 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ProyectoClinicaWeb.styles.css" asp-append-version="true" />
 </head>
-<body class="d-flex flex-column bg-light">
-    <div class="page page-center">
-        <div class="container @claseContenedor py-4">
-            <div class="text-center mb-4">
-                <a asp-controller="Home" asp-action="Index" class="navbar-brand navbar-brand-autodark text-decoration-none">
-                    <i class="ti ti-stethoscope text-primary" style="font-size: 2.5rem"></i>
-                    <div class="h2 mt-2 mb-0">Clínica Salud y Bienestar</div>
-                </a>
+<body class="pagina-acceso">
+    <div class="@clasePanel">
+        <div class="acceso-ilustracion">
+            <div class="acceso-marca">
+                <i class="ti ti-stethoscope"></i>
+                <span>Clínica Salud y Bienestar</span>
             </div>
 
+            <partial name="_IlustracionAcceso" />
+
+            <p class="acceso-lema">
+                Agende sus citas médicas en línea, a cualquier hora.
+            </p>
+        </div>
+
+        <div class="acceso-formulario">
             @RenderBody()
         </div>
     </div>
