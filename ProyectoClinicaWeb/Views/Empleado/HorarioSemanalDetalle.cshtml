@@ -1,0 +1,96 @@
+@model List<ProyectoClinicaWeb.Models.FilaHorarioSemanal>
+@{
+    ViewData["Pretitulo"] = "Horarios";
+    ViewData["Title"] = "Horario semanal del médico " + ViewBag.CodigoMedico;
+
+    var lunes = (DateTime)ViewBag.Lunes;
+    ViewData["Descripcion"] = "Semana del " + lunes.ToString("dd/MM/yyyy") + " al " + lunes.AddDays(6).ToString("dd/MM/yyyy");
+}
+
+@section Acciones {
+    <div class="btn-list">
+        <a asp-action="HorarioSemanalDetalle" asp-route-codigo="@ViewBag.CodigoMedico"
+           asp-route-fecha="@lunes.AddDays(-7).ToString("yyyy-MM-dd")" class="btn btn-outline-secondary">
+            <i class="ti ti-chevron-left me-1"></i>
+            Semana anterior
+        </a>
+        <a asp-action="HorarioSemanalDetalle" asp-route-codigo="@ViewBag.CodigoMedico"
+           asp-route-fecha="@lunes.AddDays(7).ToString("yyyy-MM-dd")" class="btn btn-outline-secondary">
+            Semana siguiente
+            <i class="ti ti-chevron-right ms-1"></i>
+        </a>
+    </div>
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">@Model.Count espacio(s) en la semana</h3>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty">
+            <div class="empty-icon"><i class="ti ti-calendar-off fs-1"></i></div>
+            <p class="empty-title">Sin horarios en esta semana</p>
+            <p class="empty-subtitle text-secondary">
+                Genere horarios para este médico o consulte otra semana.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Hora</th>
+                        <th>Estado</th>
+                        <th>Paciente</th>
+                        <th>Contacto</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var fila in Model)
+                    {
+                        <tr>
+                            <td>@fila.Horario.Fecha</td>
+                            <td class="text-nowrap">@fila.Horario.HoraInicio — @fila.Horario.HoraFin</td>
+                            <td>
+                                @if (fila.Cita != null)
+                                {
+                                    <span class="badge bg-orange-lt">Ocupado</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-green-lt">Libre</span>
+                                }
+                            </td>
+                            <td>
+                                @if (fila.Cita != null)
+                                {
+                                    <strong>@fila.NombrePaciente</strong>
+                                }
+                                else
+                                {
+                                    <span class="text-secondary">—</span>
+                                }
+                            </td>
+                            <td class="text-secondary">
+                                @if (fila.Cita != null)
+                                {
+                                    <div>@fila.TelefonoPaciente</div>
+                                    <div class="small">@fila.CorreoPaciente</div>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

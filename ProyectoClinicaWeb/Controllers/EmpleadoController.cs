@@ -239,11 +239,14 @@ namespace ProyectoClinicaWeb.Controllers
             return RedirectToAction("GenerarHorarios");
         }
 
-        // GET: /Empleado/HorarioSemanal -> formulario de búsqueda del médico
+        // GET: /Empleado/HorarioSemanal -> se elige el médico de la lista
         [HttpGet]
-        public IActionResult HorarioSemanal()
+        public async Task<IActionResult> HorarioSemanal()
         {
             if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
+            var respuesta = await _servicioClinica.ListarMedicosAsync();
+            ViewBag.Medicos = respuesta.Leer<List<Medico>>() ?? new();
             return View(new BuscarMedicoViewModel());
         }
 

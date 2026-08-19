@@ -1,0 +1,42 @@
+@{
+    // El registro necesita un panel más ancho que el login
+    var clasePanel = ViewData["PanelAncho"] != null ? "acceso-panel acceso-panel-ancho" : "acceso-panel";
+}
+@* Layout de las pantallas de acceso: panel partido, ilustración a la izquierda
+   y el formulario sobre una tarjeta translúcida a la derecha *@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Clínica Salud y Bienestar</title>
+    <link rel="stylesheet" href="~/lib/tabler/css/tabler.min.css" />
+    <link rel="stylesheet" href="~/lib/tabler/css/tabler-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ProyectoClinicaWeb.styles.css" asp-append-version="true" />
+</head>
+<body class="pagina-acceso">
+    <div class="@clasePanel">
+        <div class="acceso-ilustracion">
+            <div class="acceso-marca">
+                <i class="ti ti-stethoscope"></i>
+                <span>Clínica Salud y Bienestar</span>
+            </div>
+
+            <partial name="_IlustracionAcceso" />
+
+            <p class="acceso-lema">
+                Agende sus citas médicas en línea, a cualquier hora.
+            </p>
+        </div>
+
+        <div class="acceso-formulario">
+            @RenderBody()
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/tabler/js/tabler.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
