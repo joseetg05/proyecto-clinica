@@ -16,12 +16,6 @@ class ServicioCitas:
         self.serv_pacientes = serv_pacientes
         self.serv_medicos = serv_medicos
 
-    def _siguiente_id(self) -> int:
-        """Retorna el próximo id disponible para una cita"""
-        if not self.citas:
-            return 1
-        return max(c.id_cita for c in self.citas) + 1
-
     def reservar(self, identificacion_paciente: str, codigo_medico: str,
                  id_horario: int) -> tuple:
         """Reserva una cita validando paciente, médico, slot y restricciones de tiempo"""
@@ -70,7 +64,7 @@ class ServicioCitas:
         self.serv_horarios.guardar()
 
         nueva_cita = Cita(
-            id_cita=self._siguiente_id(),
+            id_cita=None,
             identificacion_paciente=identificacion_paciente,
             codigo_medico=codigo_medico,
             id_horario=id_horario,
@@ -181,7 +175,13 @@ class ServicioCitas:
 
         nuevo_slot.cambiar_disponibilidad(False)
         self.serv_horarios.guardar()
-        # (el resto del método sigue exactamente igual)
+
+        # La cita queda apuntando al slot nuevo
+        cita.id_horario = nuevo_slot.id_horario
+        cita.fecha = nuevo_slot.fecha
+        cita.hora = nuevo_slot.hora_inicio
+        self.guardar()
+        return True, "Cita reprogramada correctamente.", cita
 
     def buscar_por_paciente(self, identificacion: str) -> list:
         """Retorna todas las citas del paciente con esa identificación"""

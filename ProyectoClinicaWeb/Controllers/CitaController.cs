@@ -16,6 +16,28 @@ namespace ProyectoClinicaWeb.Controllers
         // Identificación real del paciente (guardada en la sesión al hacer login)
         private string? ReferenciaCliente => HttpContext.Session.GetString("Referencia");
 
+        private bool EsEmpleado() => HttpContext.Session.GetString("TipoUsuario") == "Empleado";
+
+        // Cliente que el empleado está atendiendo en este momento
+        private string? ClienteGestionado => HttpContext.Session.GetString("ClienteGestionado");
+
+        // Sobre quién se agenda la cita: si es un empleado, sobre el cliente que
+        // está atendiendo; si es un cliente, sobre él mismo
+        private string? IdentificacionParaCita()
+        {
+            return EsEmpleado() ? ClienteGestionado : ReferenciaCliente;
+        }
+
+        // A dónde volver después de agendar, cancelar o reprogramar
+        private IActionResult VolverAlListado()
+        {
+            if (EsEmpleado())
+            {
+                return RedirectToAction("Gestion", new { identificacion = ClienteGestionado });
+            }
+            return RedirectToAction("Index");
+        }
+
         // Cita -> historial de citas del cliente logueado
         [HttpGet]
         public async Task<IActionResult> Index()
@@ -37,14 +59,15 @@ namespace ProyectoClinicaWeb.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Agendar(ReservarCitaView modelo)
         {
-            if (string.IsNullOrEmpty(ReferenciaCliente))
+            var identificacion = IdentificacionParaCita();
+            if (string.IsNullOrEmpty(identificacion))
             {
                 return RedirectToAction("Login", "Account");
             }
 
             var datosCita = new
             {
-                identificacion_paciente = ReferenciaCliente,
+                identificacion_paciente = identificacion,
                 codigo_medico = modelo.CodigoMedico,
                 id_horario = modelo.IdHorario
             };
@@ -52,7 +75,7 @@ namespace ProyectoClinicaWeb.Controllers
             var respuesta = await _servicioClinica.ReservarCitaAsync(datosCita);
 
             TempData[respuesta.FueExitoso ? "MensajeExito" : "MensajeError"] = respuesta.Mensaje;
-            return RedirectToAction("Index");
+            return VolverAlListado();
         }
 
         // POST: /Cita/Cancelar/5
@@ -62,7 +85,7 @@ namespace ProyectoClinicaWeb.Controllers
         {
             var respuesta = await _servicioClinica.CancelarCitaAsync(idCita);
             TempData[respuesta.FueExitoso ? "MensajeExito" : "MensajeError"] = respuesta.Mensaje;
-            return RedirectToAction("Index");
+            return VolverAlListado();
         }
 
         // GET: /Cita/Reprogramar/5 -> elegir un horario nuevo del mismo médico
@@ -70,14 +93,14 @@ namespace ProyectoClinicaWeb.Controllers
         public async Task<IActionResult> Reprogramar(int id)
         {
             var respuestaCitas = await _servicioClinica.ListarCitasAsync(
-                new { identificacion_paciente = ReferenciaCliente });
+                new { identificacion_paciente = IdentificacionParaCita() });
             var cita = (respuestaCitas.Leer<List<Cita>>() ?? new())
                 .FirstOrDefault(c => c.IdCita == id);
 
             if (cita is null)
             {
                 TempData["MensajeError"] = "No se encontró la cita indicada.";
-                return RedirectToAction("Index");
+                return VolverAlListado();
             }
 
             var respuestaHorarios = await _servicioClinica.HorariosDisponiblesAsync(cita.CodigoMedico, null);
@@ -94,7 +117,42 @@ namespace ProyectoClinicaWeb.Controllers
         {
             var respuesta = await _servicioClinica.ReprogramarCitaAsync(modelo.IdCita, modelo.IdHorario);
             TempData[respuesta.FueExitoso ? "MensajeExito" : "MensajeError"] = respuesta.Mensaje;
-            return RedirectToAction("Index");
+            return VolverAlListado();
+        }
+
+        // Cita/Gestion -> el empleado busca un cliente y administra sus citas
+        [HttpGet]
+        public async Task<IActionResult> Gestion(string? identificacion)
+        {
+            if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
+            var citas = new List<Cita>();
+            Paciente? paciente = null;
+
+            if (!string.IsNullOrWhiteSpace(identificacion))
+            {
+                var respPaciente = await _servicioClinica.ObtenerPacienteAsync(identificacion);
+                paciente = respPaciente.Leer<Paciente>();
+
+                if (paciente is null)
+                {
+                    TempData["MensajeError"] = respPaciente.Mensaje;
+                }
+                else
+                {
+                    // Se recuerda a quién se está atendiendo, para que el flujo de
+                    // agendar (especialidad -> médico -> horario) sepa sobre quién va
+                    HttpContext.Session.SetString("ClienteGestionado", identificacion);
+
+                    var respCitas = await _servicioClinica.ListarCitasAsync(
+                        new { identificacion_paciente = identificacion });
+                    citas = respCitas.Leer<List<Cita>>() ?? new();
+                }
+            }
+
+            ViewBag.Identificacion = identificacion;
+            ViewBag.Paciente = paciente;
+            return View(citas);
         }
     }
 }
