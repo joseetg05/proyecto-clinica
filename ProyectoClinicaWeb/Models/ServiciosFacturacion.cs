@@ -2,10 +2,9 @@
 
 namespace ProyectoClinicaWeb.Models
 {
-    // Representa una fila de la tabla "Servicios" en SQL 
     public class Servicio
     {
-        [JsonPropertyName("idServicio")]
+        [JsonPropertyName("id_servicio")]
         public int IdServicio { get; set; }
 
         [JsonPropertyName("nombre")]
@@ -21,18 +20,15 @@ namespace ProyectoClinicaWeb.Models
         public bool Activo { get; set; } = true;
     }
 
-    // Representa una fila de la tabla "Facturas" en SQL 
-    // Impuesto y Total NO se calculan aquí
-    // solo se muestran los valores que ya vienen calculados desde el socket.
     public class Factura
     {
-        [JsonPropertyName("idFactura")]
+        [JsonPropertyName("id_factura")]
         public int? IdFactura { get; set; }
 
-        [JsonPropertyName("idCita")]
+        [JsonPropertyName("id_cita")]
         public int IdCita { get; set; }
 
-        [JsonPropertyName("identificacionPaciente")]
+        [JsonPropertyName("identificacion_paciente")]
         public string IdentificacionPaciente { get; set; } = string.Empty;
 
         [JsonPropertyName("subtotal")]
@@ -44,34 +40,30 @@ namespace ProyectoClinicaWeb.Models
         [JsonPropertyName("total")]
         public decimal Total { get; set; }
 
-        // "Pendiente", "Pagada" o "Anulada"
         [JsonPropertyName("estado")]
         public string Estado { get; set; } = "Pendiente";
 
-        [JsonPropertyName("metodoPago")]
+        [JsonPropertyName("metodo_pago")]
         public string? MetodoPago { get; set; }
     }
 
-    // Representa una fila de la tabla "DetalleFactura" en SQL Server
     public class DetalleFactura
     {
-        [JsonPropertyName("idDetalle")]
+        [JsonPropertyName("id_detalle")]
         public int? IdDetalle { get; set; }
 
-        [JsonPropertyName("idFactura")]
+        [JsonPropertyName("id_factura")]
         public int IdFactura { get; set; }
 
-        [JsonPropertyName("idServicio")]
+        [JsonPropertyName("id_servicio")]
         public int IdServicio { get; set; }
 
         [JsonPropertyName("cantidad")]
         public int Cantidad { get; set; }
 
-        [JsonPropertyName("precioUnitario")]
+        [JsonPropertyName("precio_unitario")]
         public decimal PrecioUnitario { get; set; }
 
-        // solo para mostrar en pantalla,
-        // el valor real que se guarda siempre viene de la base de datos
         [JsonIgnore]
         public decimal SubtotalLinea => Cantidad * PrecioUnitario;
     }

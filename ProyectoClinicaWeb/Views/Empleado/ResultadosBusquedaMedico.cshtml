@@ -7,14 +7,20 @@
 
 @if (!Model.Any())
 {
-    <p class="text-muted">No se encontraron médicos con esos criterios de búsqueda.</p>
+    <p class="text-muted">No se encontraron médicos con esos criterios.</p>
 }
 
 <div class="list-group">
     @foreach (var m in Model)
     {
         <a asp-action="HorarioSemanalDetalle" asp-route-codigo="@m.Codigo" class="list-group-item list-group-item-action">
-            @m.NombreCompleto — @m.Codigo
+            <div>
+                <strong>@m.NombreCompleto</strong>
+                <span class="text-muted">— @m.Codigo</span>
+            </div>
+            <small class="text-muted">
+                Especialidades: @m.EspecialidadesNombres
+            </small>
         </a>
     }
 </div>

@@ -15,8 +15,8 @@ class ServicioBusquedas:
         esp = self.serv_especialidades.indice.get(id_esp)
         return esp.nombre if esp else str(id_esp)
 
-    def buscar_medicos(self, nombre=None, apellido=None,
-                       ids_especialidad=None, fecha_disponible=None) -> list:
+    def buscar_medicos(self, nombre=None, apellido=None, identificacion=None,
+                   ids_especialidad=None, fecha_disponible=None) -> list:
         """Busca médicos combinando criterios con AND (todos los presentes deben cumplirse).
         Retorna vista_publica() de cada médico con especialidades en texto"""
         resultados = []
@@ -28,15 +28,20 @@ class ServicioBusquedas:
 
             # Filtro por nombre (coincidencia parcial, case-insensitive)
             if nombre is not None:
-                if nombre.lower() not in medico.nombre.lower():
+                nombre_completo = f"{medico.nombre} {medico.apellido1} {medico.apellido2}".lower()
+                if nombre.lower() not in nombre_completo:
                     continue
-
             # Filtro por apellido (busca en apellido1 y apellido2)
             if apellido is not None:
                 apellido_lower = apellido.lower()
                 if (apellido_lower not in medico.apellido1.lower() and
                         apellido_lower not in medico.apellido2.lower()):
                     continue
+
+            # Filtro por identificación (coincidencia parcial)
+            if identificacion is not None:
+                if identificacion not in medico.identificacion:
+                    continue    
 
             # Filtro por especialidad: al menos una de las indicadas
             if ids_especialidad is not None:

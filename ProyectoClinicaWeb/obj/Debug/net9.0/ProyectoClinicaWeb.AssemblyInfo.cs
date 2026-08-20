@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ProyectoClinicaWeb")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5bc75fef16bcdf463d116e8c0b4b7e101801ee7e")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+cd36ff5801eff3e58420349a93fee64b8857c5a6")]
 [assembly: System.Reflection.AssemblyProductAttribute("ProyectoClinicaWeb")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ProyectoClinicaWeb")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

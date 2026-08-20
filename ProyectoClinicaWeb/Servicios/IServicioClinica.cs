@@ -52,5 +52,7 @@ namespace ProyectoClinicaWeb.Servicios
         Task<RespuestaSocket> MarcarNoDisponibleAsync(string codigoMedico, string fecha, string? horaInicio);
         Task<RespuestaSocket> ListarHorariosAsync(string codigoMedico, string? fecha);
         Task<RespuestaSocket> ObtenerPacienteAsync(string identificacion);
+        // --- Mantenimiento de pacientes ---
+        Task<RespuestaSocket> ModificarPacienteAsync(string identificacion, object cambios);
     }
 }

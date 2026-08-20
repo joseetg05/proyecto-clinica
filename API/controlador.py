@@ -129,6 +129,7 @@ def _buscar_medicos(datos):
     resultados = servicios.busquedas.buscar_medicos(
         nombre=datos.get("nombre"),
         apellido=datos.get("apellido"),
+        identificacion=datos.get("identificacion"),
         ids_especialidad=datos.get("ids_especialidad"),
         fecha_disponible=datos.get("fecha_disponible")
     )

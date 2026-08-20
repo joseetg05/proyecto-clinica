@@ -1,0 +1,38 @@
+﻿@model ProyectoClinicaWeb.Models.RegistrarMedicoViewModel
+@{
+    ViewData["Title"] = "Registrar médico";
+}
+
+<h2 class="mt-4">Registrar médico</h2>
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<form asp-action="RegistrarMedico" method="post" style="max-width: 600px">
+    <div class="row">
+        <div class="col-md-6 mb-3"><label asp-for="Codigo" class="form-label"></label><input asp-for="Codigo" class="form-control" /></div>
+        <div class="col-md-6 mb-3"><label asp-for="Identificacion" class="form-label"></label><input asp-for="Identificacion" class="form-control" /></div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 mb-3"><label asp-for="Nombre" class="form-label"></label><input asp-for="Nombre" class="form-control" /></div>
+        <div class="col-md-4 mb-3"><label asp-for="Apellido1" class="form-label"></label><input asp-for="Apellido1" class="form-control" /></div>
+        <div class="col-md-4 mb-3"><label asp-for="Apellido2" class="form-label"></label><input asp-for="Apellido2" class="form-control" /></div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3"><label asp-for="TelefonoPersonal" class="form-label"></label><input asp-for="TelefonoPersonal" class="form-control" /></div>
+        <div class="col-md-6 mb-3"><label asp-for="CorreoPersonal" class="form-label"></label><input asp-for="CorreoPersonal" class="form-control" /></div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3"><label asp-for="TelefonoClinica" class="form-label"></label><input asp-for="TelefonoClinica" class="form-control" /></div>
+        <div class="col-md-6 mb-3"><label asp-for="CorreoClinica" class="form-label"></label><input asp-for="CorreoClinica" class="form-control" /></div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Especialidades</label>
+        @foreach (var esp in (List<ProyectoClinicaWeb.Models.Especialidad>)ViewBag.Especialidades)
+        {
+            <div class="form-check">
+                <input type="checkbox" class="form-check-input" name="Especialidades" value="@esp.IdEspecialidad" />
+                <label class="form-check-label">@esp.Nombre</label>
+            </div>
+        }
+    </div>
+    <button type="submit" class="btn btn-primary">Registrar</button>
+</form>

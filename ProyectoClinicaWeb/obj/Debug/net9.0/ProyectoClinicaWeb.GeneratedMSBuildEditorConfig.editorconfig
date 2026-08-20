@@ -39,6 +39,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2l0YVxSZXByb2dyYW1hci5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Cliente/EditarPerfil.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2xpZW50ZVxFZGl0YXJQZXJmaWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Cliente/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2xpZW50ZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
@@ -55,6 +59,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbGVhZG9cSG9yYXJpb1NlbWFuYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Empleado/HorarioSemanalDetalle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbGVhZG9cSG9yYXJpb1NlbWFuYWxEZXRhbGxlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Empleado/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbGVhZG9cSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
@@ -67,8 +75,12 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbGVhZG9cUmVnaXN0cmFyRW1wbGVhZG8uY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Empleado/ResultadoBusquedaMedico.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbGVhZG9cUmVzdWx0YWRvQnVzcXVlZGFNZWRpY28uY3NodG1s
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Empleado/RegistrarMedico.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbGVhZG9cUmVnaXN0cmFyTWVkaWNvLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Empleado/ResultadosBusquedaMedico.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbGVhZG9cUmVzdWx0YWRvc0J1c3F1ZWRhTWVkaWNvLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Empleado/Usuarios.cshtml]

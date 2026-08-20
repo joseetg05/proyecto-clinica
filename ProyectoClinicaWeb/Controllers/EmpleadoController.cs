@@ -15,6 +15,13 @@ namespace ProyectoClinicaWeb.Controllers
 
         private bool EsEmpleado() => HttpContext.Session.GetString("TipoUsuario") == "Empleado";
 
+        private async Task<Dictionary<int, string>> ObtenerNombresEspecialidades()
+        {
+            var respuesta = await _servicioClinica.ListarEspecialidadesAsync();
+            var especialidades = respuesta.Leer<List<Especialidad>>() ?? new();
+            return especialidades.ToDictionary(e => e.IdEspecialidad, e => e.Nombre);
+        }
+
         [HttpGet]
         public IActionResult Index()
         {
@@ -220,8 +227,39 @@ namespace ProyectoClinicaWeb.Controllers
         public async Task<IActionResult> GenerarHorarios()
         {
             if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
             var respuesta = await _servicioClinica.ListarMedicosAsync();
-            ViewBag.Medicos = respuesta.Leer<List<Medico>>() ?? new();
+            var medicos = respuesta.Leer<List<Medico>>() ?? new();
+
+            // Obtener nombres de especialidades
+            var nombresEspecialidades = await ObtenerNombresEspecialidades();
+
+            // Llenar los nombres de especialidades para cada médico
+            foreach (var medico in medicos)
+            {
+                var nombres = new List<string>();
+
+                // Intentar obtener por IDs
+                foreach (var id in medico.EspecialidadesIds)
+                {
+                    if (nombresEspecialidades.ContainsKey(id))
+                    {
+                        nombres.Add(nombresEspecialidades[id]);
+                    }
+                }
+
+                // Si no hay nombres por ID, intentar con strings directos
+                if (!nombres.Any() && medico.EspecialidadesStrings.Any())
+                {
+                    nombres.AddRange(medico.EspecialidadesStrings);
+                }
+
+                medico.EspecialidadesNombres = nombres.Any()
+                    ? string.Join(", ", nombres)
+                    : "Sin especialidades";
+            }
+
+            ViewBag.Medicos = medicos;
             return View(new GenerarHorariosViewModel());
         }
 
@@ -241,9 +279,16 @@ namespace ProyectoClinicaWeb.Controllers
 
         // GET: /Empleado/HorarioSemanal -> formulario de búsqueda del médico
         [HttpGet]
-        public IActionResult HorarioSemanal()
+        public async Task<IActionResult> HorarioSemanal()
         {
-            if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+            if (!EsEmpleado())
+                return RedirectToAction("Login", "Account");
+
+            var respuesta = await _servicioClinica.ListarEspecialidadesAsync();
+
+            ViewBag.Especialidades =
+                respuesta.Leer<List<Especialidad>>() ?? new List<Especialidad>();
+
             return View(new BuscarMedicoViewModel());
         }
 
@@ -252,23 +297,90 @@ namespace ProyectoClinicaWeb.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> HorarioSemanal(BuscarMedicoViewModel modelo)
         {
-            if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+            if (!EsEmpleado())
+                return RedirectToAction("Login", "Account");
+
+            // Verificar que al menos se haya ingresado un criterio
+            if (string.IsNullOrWhiteSpace(modelo.Nombre) &&
+                string.IsNullOrWhiteSpace(modelo.Identificacion) &&
+                !modelo.IdEspecialidad.HasValue)
+            {
+                TempData["MensajeError"] =
+                    "Debe ingresar al menos un criterio de búsqueda.";
+
+                var respEsp = await _servicioClinica.ListarEspecialidadesAsync();
+
+                ViewBag.Especialidades =
+                    respEsp.Leer<List<Especialidad>>() ?? new List<Especialidad>();
+
+                return View(modelo);
+            }
 
             var filtros = new
             {
-                nombre = modelo.Nombre,
-                identificacion = modelo.Identificacion,
-                ids_especialidad = modelo.IdEspecialidad.HasValue ? new[] { modelo.IdEspecialidad.Value } : null
+                nombre = string.IsNullOrWhiteSpace(modelo.Nombre)
+                    ? null
+                    : modelo.Nombre.Trim(),
+
+                identificacion = string.IsNullOrWhiteSpace(modelo.Identificacion)
+                    ? null
+                    : modelo.Identificacion.Trim(),
+
+                ids_especialidad = modelo.IdEspecialidad.HasValue
+                    ? new[] { modelo.IdEspecialidad.Value }
+                    : null
             };
 
             var respuesta = await _servicioClinica.BuscarMedicosAsync(filtros);
+
             var medicos = respuesta.Leer<List<Medico>>() ?? new();
 
-            // Si hay un solo resultado, saltamos directo a su horario
+            // Obtener nombres de especialidades para mostrar
+            var nombresEspecialidades = await ObtenerNombresEspecialidades();
+
+            foreach (var medico in medicos)
+            {
+                var nombres = new List<string>();
+
+                // Intentar obtener por IDs
+                foreach (var id in medico.EspecialidadesIds)
+                {
+                    if (nombresEspecialidades.ContainsKey(id))
+                    {
+                        nombres.Add(nombresEspecialidades[id]);
+                    }
+                }
+
+                // Si no hay nombres por ID, intentar con strings directos
+                if (!nombres.Any() && medico.EspecialidadesStrings.Any())
+                {
+                    nombres.AddRange(medico.EspecialidadesStrings);
+                }
+
+                medico.EspecialidadesNombres = nombres.Any()
+                    ? string.Join(", ", nombres)
+                    : "Sin especialidades";
+            }
+
+            // Si hay un solo médico, ir directamente a su horario
             if (medicos.Count == 1)
             {
-                return RedirectToAction("HorarioSemanalDetalle", new { codigo = medicos[0].Codigo });
+                return RedirectToAction(
+                    "HorarioSemanalDetalle",
+                    new { codigo = medicos[0].Codigo }
+                );
             }
+            {
+                return RedirectToAction(
+                    "HorarioSemanalDetalle",
+                    new { codigo = medicos[0].Codigo }
+                );
+            }
+
+            // Si hay varios o ninguno, mostrar resultados
+            ViewBag.CriterioNombre = modelo.Nombre;
+            ViewBag.CriterioIdentificacion = modelo.Identificacion;
+            ViewBag.CriterioEspecialidad = modelo.IdEspecialidad;
 
             return View("ResultadosBusquedaMedico", medicos);
         }
@@ -279,40 +391,65 @@ namespace ProyectoClinicaWeb.Controllers
         {
             if (!EsEmpleado()) return RedirectToAction("Login", "Account");
 
-            var fechaReferencia = string.IsNullOrEmpty(fecha) ? DateTime.Today : DateTime.Parse(fecha);
-
-            // Permite ver hasta un mes atrás y un mes adelante
-            if (fechaReferencia < DateTime.Today.AddMonths(-1) || fechaReferencia > DateTime.Today.AddMonths(1))
+            // 1. Determinar la fecha de referencia
+            var fechaReferencia = DateTime.Today;
+            if (!string.IsNullOrEmpty(fecha))
             {
-                TempData["MensajeError"] = "Solo se puede consultar hasta un mes atrás o adelante de hoy.";
-                return RedirectToAction("HorarioSemanal");
+                if (!DateTime.TryParse(fecha, out fechaReferencia))
+                {
+                    TempData["MensajeError"] = "La fecha proporcionada no es válida.";
+                    return RedirectToAction("HorarioSemanal");
+                }
             }
 
-            // Se calcula el lunes de la semana que contiene esa fecha
-            int diasDesdeLunes = ((int)fechaReferencia.DayOfWeek + 6) % 7;
-            var lunes = fechaReferencia.AddDays(-diasDesdeLunes);
+            // 2. Calcular el lunes de la semana actual y de la semana seleccionada
+            var lunesSemanaActual = CalcularLunes(DateTime.Today);
+            var lunesSemanaSeleccionada = CalcularLunes(fechaReferencia);
 
+            // 3. Calcular los límites de ±1 mes
+            var limiteInferior = lunesSemanaActual.AddMonths(-1);
+            var limiteSuperior = lunesSemanaActual.AddMonths(1);
+
+            // 4. Validar que la semana seleccionada esté dentro del rango permitido
+            if (lunesSemanaSeleccionada < limiteInferior || lunesSemanaSeleccionada > limiteSuperior)
+            {
+                TempData["MensajeError"] = "Solo se puede consultar hasta un mes atrás o un mes adelante de la semana actual.";
+                lunesSemanaSeleccionada = lunesSemanaActual; // Volver a la semana actual
+            }
+
+            // 5. Consultar horarios para la semana seleccionada
             var respHorarios = await _servicioClinica.ListarHorariosAsync(codigo, null);
             var horariosSemana = (respHorarios.Leer<List<Horario>>() ?? new())
-                .Where(h => DateTime.TryParse(h.Fecha, out var f) && f >= lunes && f <= lunes.AddDays(6))
-                .OrderBy(h => h.Fecha).ThenBy(h => h.HoraInicio)
+                .Where(h => DateTime.TryParse(h.Fecha, out var f) &&
+                            f.Date >= lunesSemanaSeleccionada.Date &&
+                            f.Date <= lunesSemanaSeleccionada.AddDays(6).Date)
+                .OrderBy(h => h.Fecha)
+                .ThenBy(h => h.HoraInicio)
                 .ToList();
 
+            // 6. Consultar citas para el médico
             var respCitas = await _servicioClinica.ListarCitasAsync(new { codigo_medico = codigo });
             var citas = respCitas.Leer<List<Cita>>() ?? new();
 
-            // el campo, la cita que lo ocupa (si la tiene) y los
-            // datos básicos del paciente
+            // 7. Construir las filas con horarios y citas
             var filas = new List<FilaHorarioSemanal>();
             foreach (var slot in horariosSemana)
             {
-                var citaSlot = citas.FirstOrDefault(c => c.IdHorario == slot.IdHorario && c.Estado != "Cancelada");
-                var fila = new FilaHorarioSemanal { Horario = slot, Cita = citaSlot };
+                var citaSlot = citas.FirstOrDefault(c =>
+                    c.IdHorario == slot.IdHorario &&
+                    c.Estado != "Cancelada");
+
+                var fila = new FilaHorarioSemanal
+                {
+                    Horario = slot,
+                    Cita = citaSlot
+                };
 
                 if (citaSlot != null)
                 {
                     var respPaciente = await _servicioClinica.ObtenerPacienteAsync(citaSlot.IdentificacionPaciente);
                     var paciente = respPaciente.Leer<Paciente>();
+
                     fila.NombrePaciente = paciente?.NombreCompleto;
                     fila.TelefonoPaciente = paciente?.Telefono;
                     fila.CorreoPaciente = paciente?.Correo;
@@ -321,9 +458,26 @@ namespace ProyectoClinicaWeb.Controllers
                 filas.Add(fila);
             }
 
+            // 8. Calcular semanas anterior y siguiente
+            var semanaAnterior = lunesSemanaSeleccionada.AddDays(-7);
+            var semanaSiguiente = lunesSemanaSeleccionada.AddDays(7);
+
+            // 9. Configurar ViewBag para la vista
             ViewBag.CodigoMedico = codigo;
-            ViewBag.Lunes = lunes;
+            ViewBag.Lunes = lunesSemanaSeleccionada;
+            ViewBag.SemanaAnterior = semanaAnterior;
+            ViewBag.SemanaSiguiente = semanaSiguiente;
+            ViewBag.PuedeRetroceder = semanaAnterior >= limiteInferior;
+            ViewBag.PuedeAvanzar = semanaSiguiente <= limiteSuperior;
+
             return View(filas);
+        }
+
+        // Método auxiliar para calcular el lunes de la semana
+        private DateTime CalcularLunes(DateTime fecha)
+        {
+            int diasDesdeLunes = ((int)fecha.DayOfWeek + 6) % 7;
+            return fecha.Date.AddDays(-diasDesdeLunes);
         }
     }
 }
