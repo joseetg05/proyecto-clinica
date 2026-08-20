@@ -35,8 +35,16 @@ namespace ProyectoClinicaWeb.Models
         [JsonPropertyName("especialidades")]
         public JsonElement EspecialidadesJson { get; set; }
 
+        // Las búsquedas devuelven el nombre ya armado, en vez de los campos
+        // por separado
+        [JsonPropertyName("nombre_completo")]
+        public string? NombreCompletoSocket { get; set; }
+
         [JsonIgnore]
-        public string NombreCompleto => $"{Nombre} {Apellido1} {Apellido2}".Trim();
+        public string NombreCompleto =>
+            !string.IsNullOrWhiteSpace(NombreCompletoSocket)
+                ? NombreCompletoSocket!
+                : $"{Nombre} {Apellido1} {Apellido2}".Trim();
 
         [JsonIgnore]
         public string EspecialidadesNombres { get; set; } = "Sin especialidades";

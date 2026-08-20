@@ -289,6 +289,9 @@ namespace ProyectoClinicaWeb.Controllers
             ViewBag.Especialidades =
                 respuesta.Leer<List<Especialidad>>() ?? new List<Especialidad>();
 
+            var respMedicos = await _servicioClinica.ListarMedicosAsync();
+            ViewBag.Medicos = respMedicos.Leer<List<Medico>>() ?? new List<Medico>();
+
             return View(new BuscarMedicoViewModel());
         }
 
@@ -364,12 +367,6 @@ namespace ProyectoClinicaWeb.Controllers
 
             // Si hay un solo médico, ir directamente a su horario
             if (medicos.Count == 1)
-            {
-                return RedirectToAction(
-                    "HorarioSemanalDetalle",
-                    new { codigo = medicos[0].Codigo }
-                );
-            }
             {
                 return RedirectToAction(
                     "HorarioSemanalDetalle",
