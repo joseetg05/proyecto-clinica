@@ -82,7 +82,7 @@ en paralelo de verdad.
 
 | Acción | Datos que recibe |
 |---|---|
-| `registrar_paciente` | los campos del paciente (`identificacion`, `nacionalidad`, `nombre`, `apellido1`, `apellido2`, `telefono`, `correo`, `padecimientos`, `tratamientos`) |
+| `registrar_paciente` | los campos del paciente (`identificacion`, `nacionalidad`, `nombre`, `apellido1`, `apellido2`, `telefono`, `correo`, `padecimientos`, `tratamientos`) y la `contrasena` de la cuenta. Además del paciente crea su cuenta de cliente: el nombre de usuario es la `identificacion` |
 | `modificar_paciente` | `identificacion`, `cambios` |
 | `registrar_medico` | los campos del médico (`codigo`, `identificacion`, `nombre`, `apellido1`, `apellido2`, `telefono_personal`, `correo_personal`, `telefono_clinica`, `correo_clinica`, `especialidades`) |
 | `modificar_medico` | `codigo`, `cambios` |
