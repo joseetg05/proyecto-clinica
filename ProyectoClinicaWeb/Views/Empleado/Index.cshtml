@@ -4,12 +4,70 @@
     ViewData["Descripcion"] = "Gestione médicos, pacientes, horarios y facturación.";
 }
 
-<div class="mt-4">
-    <h2>Bienvenido, @ViewBag.Identificacion</h2>
-    <p class="text-muted">Este es su panel de empleado. Desde aquí va a poder gestionar médicos, pacientes, citas y facturación.</p>
-    <a asp-action="Usuarios" class="btn btn-primary mt-3 me-2">Gestionar clientes y empleados</a>
-    <a asp-action="Medicos" class="btn btn-primary mt-3 me-2">Gestionar médicos</a>
-    <a asp-action="Especialidades" class="btn btn-primary mt-3 me-2">Gestionar especialidades</a>
-    <a asp-action="GenerarHorarios" class="btn btn-primary mt-3">Generar horarios</a>
-    <a asp-action="HorarioSemanal" class="btn btn-primary mt-3">Ver horario semanal</a>
+<div class="row row-cards">
+    <div class="col-sm-6 col-lg-4">
+        <div class="card card-link">
+            <div class="card-body">
+                <span class="avatar bg-primary-lt mb-3"><i class="ti ti-users fs-2"></i></span>
+                <h3 class="card-title mb-1">Clientes y empleados</h3>
+                <p class="text-secondary mb-3">Registre, desactive o reactive cuentas del sistema.</p>
+                <a asp-action="Usuarios" class="btn btn-primary w-100">Gestionar</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-4">
+        <div class="card card-link">
+            <div class="card-body">
+                <span class="avatar bg-azure-lt mb-3"><i class="ti ti-user-heart fs-2"></i></span>
+                <h3 class="card-title mb-1">Médicos</h3>
+                <p class="text-secondary mb-3">Alta de médicos y asignación de especialidades.</p>
+                <a asp-action="Medicos" class="btn btn-primary w-100">Gestionar</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-4">
+        <div class="card card-link">
+            <div class="card-body">
+                <span class="avatar bg-green-lt mb-3"><i class="ti ti-heartbeat fs-2"></i></span>
+                <h3 class="card-title mb-1">Especialidades</h3>
+                <p class="text-secondary mb-3">Catálogo de especialidades de la clínica.</p>
+                <a asp-action="Especialidades" class="btn btn-primary w-100">Gestionar</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-4">
+        <div class="card card-link">
+            <div class="card-body">
+                <span class="avatar bg-orange-lt mb-3"><i class="ti ti-clock-plus fs-2"></i></span>
+                <h3 class="card-title mb-1">Generar horarios</h3>
+                <p class="text-secondary mb-3">Cree los espacios disponibles de un médico por día.</p>
+                <a asp-action="GenerarHorarios" class="btn btn-primary w-100">Generar</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-4">
+        <div class="card card-link">
+            <div class="card-body">
+                <span class="avatar bg-purple-lt mb-3"><i class="ti ti-calendar-week fs-2"></i></span>
+                <h3 class="card-title mb-1">Horario semanal</h3>
+                <p class="text-secondary mb-3">Consulte la agenda de la semana de un médico.</p>
+                <a asp-action="HorarioSemanal" class="btn btn-primary w-100">Consultar</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-4">
+        <div class="card card-link">
+            <div class="card-body">
+                <span class="avatar bg-teal-lt mb-3"><i class="ti ti-cash fs-2"></i></span>
+                <h3 class="card-title mb-1">Cobrar citas</h3>
+                <p class="text-secondary mb-3">Busque una cita, registre los servicios y cobre.</p>
+                <a asp-controller="Facturacion" asp-action="Index" class="btn btn-primary w-100">Cobrar</a>
+            </div>
+        </div>
+    </div>
 </div>
