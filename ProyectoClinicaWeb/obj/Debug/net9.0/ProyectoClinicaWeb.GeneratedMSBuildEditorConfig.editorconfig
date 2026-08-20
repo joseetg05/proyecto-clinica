@@ -47,6 +47,18 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2xpZW50ZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Empleado/Clinica.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbGVhZG9cQ2xpbmljYS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Empleado/EditarEmpleado.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbGVhZG9cRWRpdGFyRW1wbGVhZG8uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Empleado/EditarMedico.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbGVhZG9cRWRpdGFyTWVkaWNvLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Empleado/Especialidades.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbGVhZG9cRXNwZWNpYWxpZGFkZXMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
@@ -117,6 +129,18 @@ build_metadata.AdditionalFiles.CssScope =
 
 [D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Shared/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Shared/_DatosClinica.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9EYXRvc0NsaW5pY2EuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Shared/_IlustracionAcceso.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9JbHVzdHJhY2lvbkFjY2Vzby5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Shared/_LayoutAcceso.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXRBY2Nlc28uY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
 [D:/Users/edgar/Desktop/ProyectoFinalPrograIII/proyecto-clinica/ProyectoClinicaWeb/Views/Shared/_ValidationScriptsPartial.cshtml]

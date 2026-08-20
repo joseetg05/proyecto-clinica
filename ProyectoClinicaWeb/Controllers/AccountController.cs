@@ -40,7 +40,7 @@ namespace ProyectoClinicaWeb.Controllers
 
             if (!respuesta.FueExitoso)
             {
-                // El enunciado pide mostrarle al usuario un mensaje claro de error
+                // mostrarle al usuario un mensaje claro de error
                 ModelState.AddModelError(string.Empty, respuesta.Mensaje);
                 return View(modelo);
             }
@@ -92,7 +92,7 @@ namespace ProyectoClinicaWeb.Controllers
                 return View(modelo);
             }
 
-            // Se arma el objeto que espera el socket (equivalente a Paciente + credenciales)
+            // Se arma el objeto que espera el socket 
             var datosCliente = new
             {
                 identificacion = modelo.Identificacion,
@@ -109,7 +109,7 @@ namespace ProyectoClinicaWeb.Controllers
 
             if (!respuesta.FueExitoso)
             {
-                // Por ejemplo: identificación duplicada (el enunciado exige detectar duplicidad)
+                // Por ejemplo: identificación duplicada
                 ModelState.AddModelError(string.Empty, respuesta.Mensaje);
                 return View(modelo);
             }
@@ -122,7 +122,7 @@ namespace ProyectoClinicaWeb.Controllers
         public IActionResult Logout()
         {
             HttpContext.Session.Clear();
-            return RedirectToAction("Login");
+            return RedirectToAction("Index", "Home");
         }
     }
 }

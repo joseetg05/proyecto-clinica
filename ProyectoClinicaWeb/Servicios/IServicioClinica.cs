@@ -14,6 +14,7 @@ namespace ProyectoClinicaWeb.Servicios
         Task<RespuestaSocket> ListarEspecialidadesAsync();  
         Task<RespuestaSocket> ListarMedicosAsync();
         Task<RespuestaSocket> BuscarMedicosAsync(object filtros);
+        Task<RespuestaSocket> ObtenerMedicoAsync(string codigo);
 
         // --- Horarios y citas ---
         Task<RespuestaSocket> HorariosDisponiblesAsync(string codigoMedico, string? fecha);
@@ -52,6 +53,13 @@ namespace ProyectoClinicaWeb.Servicios
         Task<RespuestaSocket> MarcarNoDisponibleAsync(string codigoMedico, string fecha, string? horaInicio);
         Task<RespuestaSocket> ListarHorariosAsync(string codigoMedico, string? fecha);
         Task<RespuestaSocket> ObtenerPacienteAsync(string identificacion);
+
+        // --- Datos de la clínica ---
+        // --- Datos de la clínica ---
+        Task<RespuestaSocket> ObtenerClinicaAsync();
+        Task<RespuestaSocket> ModificarClinicaAsync(object cambios);
+        Task<RespuestaSocket> RegistrarClinicaAsync(object datosClinica);
+
         // --- Mantenimiento de pacientes ---
         Task<RespuestaSocket> ModificarPacienteAsync(string identificacion, object cambios);
     }
