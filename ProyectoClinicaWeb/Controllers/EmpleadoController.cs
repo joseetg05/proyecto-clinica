@@ -45,6 +45,7 @@ namespace ProyectoClinicaWeb.Controllers
 
         // GET: /Empleado/EditarCliente -> formulario para editar datos del cliente
         [HttpGet]
+        [HttpGet]
         public async Task<IActionResult> EditarCliente(string identificacion)
         {
             if (!EsEmpleado()) return RedirectToAction("Login", "Account");
@@ -73,8 +74,8 @@ namespace ProyectoClinicaWeb.Controllers
                 nombre = modelo.Nombre,
                 apellido1 = modelo.Apellido1,
                 apellido2 = modelo.Apellido2,
-                telefono_personal = modelo.Telefono,
-                correo_personal = modelo.Correo,
+                telefono = modelo.Telefono,
+                correo = modelo.Correo,
                 nacionalidad = modelo.Nacionalidad
             };
 
