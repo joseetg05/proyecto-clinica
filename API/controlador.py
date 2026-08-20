@@ -175,9 +175,44 @@ def _horarios_disponibles(datos):
 # ---------------------------------------------------------------------------
 
 def _registrar_paciente(datos):
-    """Registra un paciente nuevo"""
+    """Registra un paciente nuevo y le crea su cuenta de cliente.
+
+    El nombre de usuario de la cuenta es la identificacion del paciente, y la
+    contrasena viene en los datos. Se guarda hasheada (lo hace el servicio de
+    usuarios), nunca en texto plano.
+    """
     servicios = _Servicios()
-    return _resultado(servicios.pacientes.registrar(datos))
+
+    identificacion = datos.get("identificacion", "")
+    contrasena = datos.get("contrasena", "")
+
+    if not contrasena or not contrasena.strip():
+        return respuesta_error("La contrasena es obligatoria para crear la cuenta.")
+
+    # Se revisa el nombre de usuario ANTES de crear al paciente, para no
+    # dejarlo registrado sin poder entrar al sistema
+    if servicios.usuarios.obtener(identificacion) is not None:
+        return respuesta_error(f"Ya existe una cuenta registrada con la identificacion '{identificacion}'.")
+
+    exito, mensaje, paciente = servicios.pacientes.registrar(datos)
+    if not exito:
+        return respuesta_error(mensaje)
+
+    datos_usuario = {
+        "usuario": identificacion,
+        "contrasena": contrasena,
+        "rol": "Cliente",
+        "referencia": identificacion
+    }
+    exito_cuenta, mensaje_cuenta, _ = servicios.usuarios.registrar(datos_usuario)
+
+    if not exito_cuenta:
+        # Si la cuenta no se pudo crear, se da de baja al paciente para no
+        # dejarlo activo pero sin forma de ingresar
+        servicios.pacientes.eliminar(identificacion)
+        return respuesta_error(mensaje_cuenta)
+
+    return respuesta_ok(paciente.to_dict(), "Paciente y cuenta creados correctamente.")
 
 def _login_cliente(datos):
     """Valida el login de un cliente"""

@@ -2,6 +2,13 @@
     // Datos de la sesión que guarda AccountController al hacer login
     var identificacionSesion = Context.Session.GetString("Identificacion");
     var tipoUsuarioSesion = Context.Session.GetString("TipoUsuario");
+
+    // Se muestra el nombre de la persona; si no se pudo obtener, el usuario
+    var nombreMostrarSesion = Context.Session.GetString("NombreMostrar");
+    if (string.IsNullOrEmpty(nombreMostrarSesion))
+    {
+        nombreMostrarSesion = identificacionSesion;
+    }
     var haySesion = !string.IsNullOrEmpty(identificacionSesion);
 
     // Se usan para marcar cuál opción del menú está activa
@@ -154,7 +161,7 @@
                                 <i class="ti ti-user"></i>
                             </span>
                             <div class="barra-usuario-datos d-none d-sm-block">
-                                <div class="barra-usuario-nombre">@identificacionSesion</div>
+                                <div class="barra-usuario-nombre">@nombreMostrarSesion</div>
                                 <div class="barra-usuario-rol">@tipoUsuarioSesion</div>
                             </div>
                         </div>

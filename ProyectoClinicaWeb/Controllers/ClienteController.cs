@@ -25,7 +25,8 @@ namespace ProyectoClinicaWeb.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            // Se le pasa la identificación a la vista para el saludo de bienvenida
+            // Se le pasa el nombre a la vista para el saludo de bienvenida
+            ViewBag.NombreMostrar = HttpContext.Session.GetString("NombreMostrar");
             ViewBag.Identificacion = HttpContext.Session.GetString("Identificacion");
 
             return View();
