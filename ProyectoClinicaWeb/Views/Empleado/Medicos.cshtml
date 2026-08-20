@@ -31,6 +31,7 @@
                 <thead>
                     <tr>
                         <th>Código</th>
+                        <th>Identificación</th>
                         <th>Nombre</th>
                         <th>Correo clínica</th>
                         <th class="w-1"></th>
@@ -41,6 +42,7 @@
                     {
                         <tr>
                             <td><span class="badge bg-blue-lt">@m.Codigo</span></td>
+                            <td class="text-secondary">@m.Identificacion</td>
                             <td>
                                 <div class="d-flex align-items-center">
                                     <span class="avatar avatar-sm bg-azure-lt me-2"><i class="ti ti-stethoscope"></i></span>
@@ -49,13 +51,20 @@
                             </td>
                             <td class="text-secondary">@m.CorreoClinica</td>
                             <td>
-                                <form asp-action="DesactivarMedico" method="post">
-                                    <input type="hidden" name="codigo" value="@m.Codigo" />
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">
-                                        <i class="ti ti-user-off me-1"></i>
-                                        Desactivar
-                                    </button>
-                                </form>
+                                <div class="d-flex gap-1">
+                                    <a asp-action="EditarMedico" asp-route-codigo="@m.Codigo"
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="ti ti-pencil me-1"></i>
+                                        Editar
+                                    </a>
+                                    <form asp-action="DesactivarMedico" method="post" class="d-inline">
+                                        <input type="hidden" name="codigo" value="@m.Codigo" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="ti ti-user-off me-1"></i>
+                                            Desactivar
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     }

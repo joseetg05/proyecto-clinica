@@ -43,6 +43,53 @@ namespace ProyectoClinicaWeb.Controllers
             return View(usuarios);
         }
 
+        // GET: /Empleado/EditarCliente -> formulario para editar datos del cliente
+        [HttpGet]
+        public async Task<IActionResult> EditarCliente(string identificacion)
+        {
+            if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
+            var respuesta = await _servicioClinica.ObtenerPacienteAsync(identificacion);
+            var paciente = respuesta.Leer<Paciente>();
+
+            if (paciente == null)
+            {
+                TempData["MensajeError"] = "No se encontró el cliente indicado.";
+                return RedirectToAction("Usuarios");
+            }
+
+            return View(paciente);
+        }
+
+        // POST: /Empleado/EditarCliente -> guardar cambios
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditarCliente(string identificacion, Paciente modelo)
+        {
+            if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
+            var cambios = new
+            {
+                nombre = modelo.Nombre,
+                apellido1 = modelo.Apellido1,
+                apellido2 = modelo.Apellido2,
+                telefono_personal = modelo.Telefono,
+                correo_personal = modelo.Correo,
+                nacionalidad = modelo.Nacionalidad
+            };
+
+            var respuesta = await _servicioClinica.ModificarPacienteAsync(identificacion, cambios);
+
+            if (!respuesta.FueExitoso)
+            {
+                TempData["MensajeError"] = respuesta.Mensaje;
+                return View(modelo);
+            }
+
+            TempData["MensajeExito"] = "Cliente actualizado correctamente.";
+            return RedirectToAction("Usuarios");
+        }
+
         // RegistrarEmpleado
         [HttpGet]
         public IActionResult RegistrarEmpleado()
@@ -101,6 +148,50 @@ namespace ProyectoClinicaWeb.Controllers
 
             var respuesta = await _servicioClinica.ReactivarUsuarioAsync(usuario);
             TempData[respuesta.FueExitoso ? "MensajeExito" : "MensajeError"] = respuesta.Mensaje;
+            return RedirectToAction("Usuarios");
+        }
+
+        // GET: /Empleado/EditarEmpleado -> formulario para editar empleado
+        [HttpGet]
+        public async Task<IActionResult> EditarEmpleado(string usuario)
+        {
+            if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
+            var respuesta = await _servicioClinica.ListarUsuariosAsync(true);
+            var usuarios = respuesta.Leer<List<Usuario>>() ?? new();
+            var empleado = usuarios.FirstOrDefault(u => u.NombreUsuario == usuario);
+
+            if (empleado == null)
+            {
+                TempData["MensajeError"] = "No se encontró el empleado indicado.";
+                return RedirectToAction("Usuarios");
+            }
+
+            return View(empleado);
+        }
+
+        // POST: /Empleado/EditarEmpleado -> guardar cambios
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditarEmpleado(string usuario, string rol, string referencia)
+        {
+            if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
+            var cambios = new
+            {
+                rol = rol,
+                referencia = referencia
+            };
+
+            var respuesta = await _servicioClinica.ModificarUsuarioAsync(usuario, cambios);
+
+            if (!respuesta.FueExitoso)
+            {
+                TempData["MensajeError"] = respuesta.Mensaje;
+                return RedirectToAction("EditarEmpleado", new { usuario });
+            }
+
+            TempData["MensajeExito"] = "Empleado actualizado correctamente.";
             return RedirectToAction("Usuarios");
         }
 
@@ -186,6 +277,69 @@ namespace ProyectoClinicaWeb.Controllers
             if (!EsEmpleado()) return RedirectToAction("Login", "Account");
             var respuesta = await _servicioClinica.ReactivarMedicoAsync(codigo);
             TempData[respuesta.FueExitoso ? "MensajeExito" : "MensajeError"] = respuesta.Mensaje;
+            return RedirectToAction("Medicos");
+        }
+
+        // GET: /Empleado/EditarMedico -> formulario con datos del médico
+        [HttpGet]
+        public async Task<IActionResult> EditarMedico(string codigo)
+        {
+            if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
+            var respuesta = await _servicioClinica.ObtenerMedicoAsync(codigo);
+            var medico = respuesta.Leer<Medico>();
+
+            if (medico == null)
+            {
+                TempData["MensajeError"] = "No se encontró el médico indicado.";
+                return RedirectToAction("Medicos");
+            }
+
+            var respEsp = await _servicioClinica.ListarEspecialidadesAsync();
+            ViewBag.Especialidades = respEsp.Leer<List<Especialidad>>() ?? new();
+            ViewBag.CodigoMedico = codigo;
+
+            return View(medico);
+        }
+
+        // POST: /Empleado/EditarMedico -> guardar cambios
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditarMedico(string codigo, Medico modelo, List<int> EspecialidadesSeleccionadas)
+        {
+            if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
+            var cambios = new
+            {
+                identificacion = modelo.Identificacion,
+                nombre = modelo.Nombre,
+                apellido1 = modelo.Apellido1,
+                apellido2 = modelo.Apellido2,
+                telefono_personal = modelo.TelefonoPersonal,
+                correo_personal = modelo.CorreoPersonal,
+                telefono_clinica = modelo.TelefonoClinica,
+                correo_clinica = modelo.CorreoClinica
+            };
+
+            var respuesta = await _servicioClinica.ModificarMedicoAsync(codigo, cambios);
+
+            if (!respuesta.FueExitoso)
+            {
+                TempData["MensajeError"] = respuesta.Mensaje;
+                return RedirectToAction("EditarMedico", new { codigo });
+            }
+
+            if (EspecialidadesSeleccionadas != null && EspecialidadesSeleccionadas.Any())
+            {
+                var respEsp = await _servicioClinica.AsignarEspecialidadesAsync(codigo, EspecialidadesSeleccionadas);
+                if (!respEsp.FueExitoso)
+                {
+                    TempData["MensajeError"] = respEsp.Mensaje;
+                    return RedirectToAction("EditarMedico", new { codigo });
+                }
+            }
+
+            TempData["MensajeExito"] = "Médico actualizado correctamente.";
             return RedirectToAction("Medicos");
         }
 
@@ -388,7 +542,7 @@ namespace ProyectoClinicaWeb.Controllers
         {
             if (!EsEmpleado()) return RedirectToAction("Login", "Account");
 
-            // 1. Determinar la fecha de referencia
+            // Determinar la fecha de referencia
             var fechaReferencia = DateTime.Today;
             if (!string.IsNullOrEmpty(fecha))
             {
@@ -399,22 +553,22 @@ namespace ProyectoClinicaWeb.Controllers
                 }
             }
 
-            // 2. Calcular el lunes de la semana actual y de la semana seleccionada
+            // Calcular el lunes de la semana actual y de la semana seleccionada
             var lunesSemanaActual = CalcularLunes(DateTime.Today);
             var lunesSemanaSeleccionada = CalcularLunes(fechaReferencia);
 
-            // 3. Calcular los límites de ±1 mes
+            //  Calcular los límites de 1 mes
             var limiteInferior = lunesSemanaActual.AddMonths(-1);
             var limiteSuperior = lunesSemanaActual.AddMonths(1);
 
-            // 4. Validar que la semana seleccionada esté dentro del rango permitido
+            // Validar que la semana seleccionada esté dentro del rango permitido
             if (lunesSemanaSeleccionada < limiteInferior || lunesSemanaSeleccionada > limiteSuperior)
             {
                 TempData["MensajeError"] = "Solo se puede consultar hasta un mes atrás o un mes adelante de la semana actual.";
                 lunesSemanaSeleccionada = lunesSemanaActual; // Volver a la semana actual
             }
 
-            // 5. Consultar horarios para la semana seleccionada
+            // Consultar horarios para la semana seleccionada
             var respHorarios = await _servicioClinica.ListarHorariosAsync(codigo, null);
             var horariosSemana = (respHorarios.Leer<List<Horario>>() ?? new())
                 .Where(h => DateTime.TryParse(h.Fecha, out var f) &&
@@ -424,11 +578,11 @@ namespace ProyectoClinicaWeb.Controllers
                 .ThenBy(h => h.HoraInicio)
                 .ToList();
 
-            // 6. Consultar citas para el médico
+            // Consultar citas para el médico
             var respCitas = await _servicioClinica.ListarCitasAsync(new { codigo_medico = codigo });
             var citas = respCitas.Leer<List<Cita>>() ?? new();
 
-            // 7. Construir las filas con horarios y citas
+            // Construir las filas con horarios y citas
             var filas = new List<FilaHorarioSemanal>();
             foreach (var slot in horariosSemana)
             {
@@ -459,8 +613,14 @@ namespace ProyectoClinicaWeb.Controllers
             var semanaAnterior = lunesSemanaSeleccionada.AddDays(-7);
             var semanaSiguiente = lunesSemanaSeleccionada.AddDays(7);
 
-            // 9. Configurar ViewBag para la vista
+            //Obtener el nombre completo del médico para mostrarlo en pantalla
+            var respMedico = await _servicioClinica.ObtenerMedicoAsync(codigo);
+            var medico = respMedico.Leer<Medico>();
+            ViewBag.NombreMedico = medico?.NombreCompleto ?? codigo; // si falla, muestra el código como respaldo
+
+            // Configurar ViewBag para la vista
             ViewBag.CodigoMedico = codigo;
+            ViewBag.NombreMedico = medico?.NombreCompleto ?? codigo;
             ViewBag.Lunes = lunesSemanaSeleccionada;
             ViewBag.SemanaAnterior = semanaAnterior;
             ViewBag.SemanaSiguiente = semanaSiguiente;
@@ -468,6 +628,74 @@ namespace ProyectoClinicaWeb.Controllers
             ViewBag.PuedeAvanzar = semanaSiguiente <= limiteSuperior;
 
             return View(filas);
+        }
+
+        // GET: /Empleado/Clinica -> formulario con los datos de la clínica
+        [HttpGet]
+        public async Task<IActionResult> Clinica()
+        {
+            if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
+            var respuesta = await _servicioClinica.ObtenerClinicaAsync();
+
+            var clinica = respuesta.Leer<Clinica>();
+
+            if (clinica == null)
+            {
+                // Si no hay clínica registrada, mostrar formulario vacío
+                clinica = new Clinica
+                {
+                    Nombre = "Clínica Salud y Bienestar"
+                };
+                TempData["MensajeInfo"] = "Aún no hay datos registrados. Complete el formulario para registrar la información de la clínica.";
+            }
+
+            return View(clinica);
+        }
+
+        // POST: /Empleado/Clinica -> guardar cambios
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Clinica(Clinica modelo)
+        {
+            if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
+            if (!ModelState.IsValid)
+            {
+                return View(modelo);
+            }
+
+            var datos = new
+            {
+                nombre = "Clínica Salud y Bienestar", // Nombre fijo
+                direccion = modelo.Direccion,
+                telefono = modelo.Telefono,
+                correo = modelo.Correo,
+                hora_apertura = modelo.HoraApertura,
+                hora_cierre = modelo.HoraCierre,
+                dias_laborales = modelo.DiasLaborales ?? new List<string>()
+            };
+
+            // Primero intentar modificar
+            var respuestaModificar = await _servicioClinica.ModificarClinicaAsync(datos);
+
+            if (respuestaModificar.FueExitoso)
+            {
+                TempData["MensajeExito"] = respuestaModificar.Mensaje;
+                return RedirectToAction("Clinica");
+            }
+
+            // Si no se pudo modificar porque no existe, registrar
+            var respuestaRegistrar = await _servicioClinica.RegistrarClinicaAsync(datos);
+
+            if (respuestaRegistrar.FueExitoso)
+            {
+                TempData["MensajeExito"] = respuestaRegistrar.Mensaje;
+                return RedirectToAction("Clinica");
+            }
+
+            TempData["MensajeError"] = respuestaRegistrar.Mensaje;
+            return View(modelo);
         }
 
         // Método auxiliar para calcular el lunes de la semana

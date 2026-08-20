@@ -1,32 +1,38 @@
 using Microsoft.AspNetCore.Mvc;
 using ProyectoClinicaWeb.Models;
-using System.Diagnostics;
+using ProyectoClinicaWeb.Servicios;
 
 namespace ProyectoClinicaWeb.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly ILogger<HomeController> _logger;
+        private readonly IServicioClinica _servicioClinica;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(IServicioClinica servicioClinica)
         {
-            _logger = logger;
+            _servicioClinica = servicioClinica;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
+            // Obtener datos de la clínica para mostrar en la página principal
+            try
+            {
+                var respuesta = await _servicioClinica.ObtenerClinicaAsync();
+                var clinica = respuesta.Leer<Clinica>();
+                ViewBag.Clinica = clinica;
+            }
+            catch
+            {
+                ViewBag.Clinica = null;
+            }
+
             return View();
         }
 
         public IActionResult Privacy()
         {
             return View();
-        }
-
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
     }
 }

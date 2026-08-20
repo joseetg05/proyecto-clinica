@@ -12,7 +12,8 @@
     var esSemanaActual = lunes.Date == lunesDeHoy;
 
     ViewData["Pretitulo"] = "Horarios";
-    ViewData["Title"] = "Agenda del médico " + codigoMedico;
+    var nombreMedico = ViewBag.NombreMedico as string;
+    ViewData["Title"] = "Agenda de " + (string.IsNullOrWhiteSpace(nombreMedico) ? codigoMedico : nombreMedico);
     ViewData["Descripcion"] = "Semana del " + lunes.ToString("dd/MM/yyyy") + " al " + lunes.AddDays(6).ToString("dd/MM/yyyy");
 }
 
