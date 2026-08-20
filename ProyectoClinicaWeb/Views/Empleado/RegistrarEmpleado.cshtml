@@ -1,37 +1,67 @@
-﻿@model ProyectoClinicaWeb.Models.RegistrarEmpleadoViewModel
+@model ProyectoClinicaWeb.Models.RegistrarEmpleadoViewModel
 @{
-    ViewData["Title"] = "Registrar empleado";
+    ViewData["Pretitulo"] = "Mantenimiento";
+    ViewData["Title"] = "Registrar nuevo empleado";
 }
 
-<h2 class="mt-4">Registrar nuevo empleado</h2>
+@section Acciones {
+    <a asp-action="Usuarios" class="btn btn-outline-secondary">
+        <i class="ti ti-arrow-left me-1"></i>
+        Volver
+    </a>
+}
 
-<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
-<form asp-action="RegistrarEmpleado" method="post" class="mt-3" style="max-width: 480px">
-    <div class="mb-3">
-        <label asp-for="Usuario" class="form-label"></label>
-        <input asp-for="Usuario" class="form-control" />
-        <span asp-validation-for="Usuario" class="text-danger"></span>
+                <form asp-action="RegistrarEmpleado" method="post">
+                    <div class="mb-3">
+                        <label asp-for="Usuario" class="form-label">Nombre de usuario</label>
+                        <div class="input-icon">
+                            <span class="input-icon-addon"><i class="ti ti-user"></i></span>
+                            <input asp-for="Usuario" class="form-control" />
+                        </div>
+                        <span asp-validation-for="Usuario" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Contrasena" class="form-label">Contraseña</label>
+                        <div class="input-icon">
+                            <span class="input-icon-addon"><i class="ti ti-lock"></i></span>
+                            <input asp-for="Contrasena" type="password" class="form-control" />
+                        </div>
+                        <span asp-validation-for="Contrasena" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Rol" class="form-label">Rol</label>
+                        <select asp-for="Rol" class="form-select">
+                            <option value="Recepcionista">Recepcionista</option>
+                            <option value="Administrador">Administrador</option>
+                            <option value="Medico">Médico</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Referencia" class="form-label">Código de médico (si aplica)</label>
+                        <input asp-for="Referencia" class="form-control" placeholder="Ej: M001" />
+                        <small class="form-hint">Solo se usa cuando el rol es Médico.</small>
+                    </div>
+
+                    <div class="form-footer">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="ti ti-user-plus me-1"></i>
+                            Registrar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
-    <div class="mb-3">
-        <label asp-for="Contrasena" class="form-label"></label>
-        <input asp-for="Contrasena" class="form-control" />
-        <span asp-validation-for="Contrasena" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Rol" class="form-label"></label>
-        <select asp-for="Rol" class="form-select">
-            <option value="Recepcionista">Recepcionista</option>
-            <option value="Administrador">Administrador</option>
-            <option value="Medico">Médico</option>
-        </select>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Referencia" class="form-label">Código de médico (si aplica)</label>
-        <input asp-for="Referencia" class="form-control" />
-    </div>
-    <button type="submit" class="btn btn-primary">Registrar</button>
-</form>
+</div>
 
 @section Scripts {
     @{
