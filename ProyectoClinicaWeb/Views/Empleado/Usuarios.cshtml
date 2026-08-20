@@ -1,57 +1,101 @@
-﻿@model List<ProyectoClinicaWeb.Models.Usuario>
+@model List<ProyectoClinicaWeb.Models.Usuario>
 @{
+    ViewData["Pretitulo"] = "Mantenimiento";
     ViewData["Title"] = "Clientes y empleados";
 }
 
-<h2 class="mt-4">Clientes y empleados</h2>
-
-@if (TempData["MensajeExito"] != null)
-{
-    <div class="alert alert-success">@TempData["MensajeExito"]</div>
-}
-@if (TempData["MensajeError"] != null)
-{
-    <div class="alert alert-danger">@TempData["MensajeError"]</div>
+@section Acciones {
+    <a asp-action="RegistrarEmpleado" class="btn btn-primary">
+        <i class="ti ti-plus me-1"></i>
+        Registrar empleado
+    </a>
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <form method="get" class="form-check">
-        <input type="checkbox" class="form-check-input" name="incluirInactivos" value="true"
-               onchange="this.form.submit()" @(ViewBag.IncluirInactivos ? "checked" : "") />
-        <label class="form-check-label">Mostrar inactivos</label>
-    </form>
-    <a asp-action="RegistrarEmpleado" class="btn btn-primary">+ Registrar empleado</a>
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">@Model.Count cuenta(s)</h3>
+        <div class="card-actions">
+            <form method="get">
+                <label class="form-check form-switch mb-0">
+                    <input type="checkbox" class="form-check-input" name="incluirInactivos" value="true"
+                           onchange="this.form.submit()" @(ViewBag.IncluirInactivos ? "checked" : "") />
+                    <span class="form-check-label">Mostrar inactivos</span>
+                </label>
+            </form>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty">
+            <div class="empty-icon"><i class="ti ti-users-group fs-1"></i></div>
+            <p class="empty-title">No hay cuentas para mostrar</p>
+            <p class="empty-subtitle text-secondary">
+                Registre un empleado o active la opción de mostrar inactivos.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Rol</th>
+                        <th>Referencia</th>
+                        <th>Estado</th>
+                        <th class="w-1"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <span class="avatar avatar-sm bg-primary-lt me-2"><i class="ti ti-user"></i></span>
+                                    <strong>@u.NombreUsuario</strong>
+                                </div>
+                            </td>
+                            <td>@u.Rol</td>
+                            <td class="text-secondary">@(string.IsNullOrEmpty(u.Referencia) ? "—" : u.Referencia)</td>
+                            <td>
+                                @if (u.Activo)
+                                {
+                                    <span class="badge bg-green-lt">Activo</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary-lt">Inactivo</span>
+                                }
+                            </td>
+                            <td>
+                                @if (u.Activo)
+                                {
+                                    <form asp-action="Desactivar" method="post">
+                                        <input type="hidden" name="usuario" value="@u.NombreUsuario" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="ti ti-user-off me-1"></i>
+                                            Desactivar
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="Reactivar" method="post">
+                                        <input type="hidden" name="usuario" value="@u.NombreUsuario" />
+                                        <button type="submit" class="btn btn-sm btn-outline-success">
+                                            <i class="ti ti-user-check me-1"></i>
+                                            Reactivar
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
 </div>
-
-<table class="table">
-    <thead>
-        <tr><th>Usuario</th><th>Rol</th><th>Referencia</th><th>Estado</th><th></th></tr>
-    </thead>
-    <tbody>
-        @foreach (var u in Model)
-        {
-            <tr>
-                <td>@u.NombreUsuario</td>
-                <td>@u.Rol</td>
-                <td>@u.Referencia</td>
-                <td>@(u.Activo ? "Activo" : "Inactivo")</td>
-                <td>
-                    @if (u.Activo)
-                    {
-                        <form asp-action="Desactivar" method="post" class="d-inline">
-                            <input type="hidden" name="usuario" value="@u.NombreUsuario" />
-                            <button type="submit" class="btn btn-danger btn-sm">Desactivar</button>
-                        </form>
-                    }
-                    else
-                    {
-                        <form asp-action="Reactivar" method="post" class="d-inline">
-                            <input type="hidden" name="usuario" value="@u.NombreUsuario" />
-                            <button type="submit" class="btn btn-success btn-sm">Reactivar</button>
-                        </form>
-                    }
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>

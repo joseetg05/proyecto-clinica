@@ -1,31 +1,362 @@
-html {
-  font-size: 14px;
+/* ---------------------------------------------------------------
+   Tema de la clínica
+   Se cambian las variables de Tabler para que todo el sistema use
+   los mismos colores y el mismo redondeo que las pantallas de acceso
+   --------------------------------------------------------------- */
+
+:root {
+    /* Azul de la marca */
+    --tblr-primary: #2554e8;
+    --tblr-primary-rgb: 37, 84, 232;
+    --tblr-link-color: #2554e8;
+    --tblr-link-color-rgb: 37, 84, 232;
+    --tblr-link-hover-color: #1d3fc4;
+
+    /* Turquesa de acento */
+    --clinica-acento: #16c5b8;
+
+    /* Fondo con un tinte azulado, no gris */
+    --tblr-body-bg: #f3f6fd;
+
+    /* Esquinas más redondeadas, como el panel de acceso */
+    --tblr-border-radius: 10px;
+    --tblr-border-radius-sm: 8px;
+    --tblr-border-radius-lg: 16px;
+    --tblr-border-radius-xl: 20px;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+/* --- Barra lateral --- */
+
+.navbar-vertical {
+    background: linear-gradient(180deg, #1f44cf 0%, #17318f 100%);
+    border-right: 0;
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+.navbar-vertical .nav-link {
+    border-radius: 8px;
+    margin: 2px .5rem;
+    color: rgba(255, 255, 255, .78);
 }
 
-html {
-  position: relative;
-  min-height: 100%;
+.navbar-vertical .nav-link:hover {
+    background: rgba(255, 255, 255, .1);
+    color: #ffffff;
 }
 
-body {
-  margin-bottom: 60px;
+.navbar-vertical .nav-item.active > .nav-link {
+    position: relative;
+    background: rgba(255, 255, 255, .16);
+    color: #ffffff;
+    font-weight: 600;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+.navbar-vertical .nav-item.active > .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 20%;
+    bottom: 20%;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--clinica-acento);
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+/* La marca lleva el turquesa de acento, no el azul de la marca */
+.marca-icono,
+.acceso-marca .ti {
+    color: var(--clinica-acento);
+}
+
+/* --- Barra superior --- */
+
+.page > .navbar:not(.navbar-vertical) {
+    background: #ffffff;
+    border-bottom: 0;
+    box-shadow: 0 1px 3px rgba(20, 40, 100, .07);
+}
+
+/* Las tarjetas de una misma fila miden lo mismo, aunque el texto sea más
+   largo en unas que en otras: el botón queda pegado abajo */
+.row-cards > [class*="col"] > .card {
+    height: 100%;
+}
+
+.row-cards > [class*="col"] > .card > .card-body {
+    display: flex;
+    flex-direction: column;
+}
+
+.row-cards > [class*="col"] > .card > .card-body > .btn:last-child {
+    margin-top: auto;
+}
+
+/* --- Barra superior --- */
+
+.barra-usuario {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+
+.barra-usuario .avatar {
+    flex: none;
+}
+
+.barra-usuario-datos {
+    line-height: 1.2;
+}
+
+.barra-usuario-nombre {
+    font-weight: 600;
+    color: #17255a;
+}
+
+.barra-usuario-rol {
+    font-size: .75rem;
+    color: var(--tblr-secondary);
+}
+
+/* --- Encabezado de página --- */
+
+.page-title {
+    color: #17255a;
+    font-weight: 700;
+}
+
+.page-pretitle {
+    color: var(--tblr-primary);
+    font-weight: 600;
+}
+
+/* --- Tarjetas --- */
+
+.card {
+    border: 0;
+    box-shadow: 0 2px 10px rgba(20, 40, 100, .07);
+}
+
+.card-link:hover {
+    box-shadow: 0 8px 22px rgba(20, 40, 100, .13);
+    transform: translateY(-2px);
+    transition: box-shadow .15s ease, transform .15s ease;
+}
+
+.card-header {
+    border-bottom-color: rgba(20, 40, 100, .07);
+}
+
+.card-title {
+    color: #17255a;
+}
+
+/* --- Botones y campos --- */
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.form-control,
+.form-select {
+    border-radius: 8px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--tblr-primary);
+    box-shadow: 0 0 0 3px rgba(37, 84, 232, .18);
+}
+
+/* --- Tablas --- */
+
+.card-table thead th {
+    background: #f7f9fe;
+    color: #55607a;
+    letter-spacing: .03em;
+}
+
+.table-vcenter tbody tr:hover {
+    background: rgba(37, 84, 232, .04);
+}
+
+/* Ajustes propios sobre Tabler */
+
+/* El resumen de validación se renderiza siempre, aunque no haya errores.
+   Se oculta cuando está vacío para que no quede una franja roja en blanco. */
+.validation-summary-valid {
+    display: none;
+}
+
+.validation-summary-errors ul {
+    margin-bottom: 0;
+    padding-left: 1.2rem;
+}
+
+/* La marca de la barra lateral no debe verse como un enlace */
+.navbar-brand a:hover {
+    text-decoration: none;
+}
+
+/* La marca de la clínica es larga: se deja en dos líneas para que no se salga
+   de la barra lateral. */
+.navbar-brand .marca-texto {
+    font-size: 1rem;
+    line-height: 1.2;
+    white-space: normal;
+}
+
+/* ---------------------------------------------------------------
+   Pantallas de acceso (login y registro)
+   Panel partido: ilustración a la izquierda, formulario a la derecha
+   --------------------------------------------------------------- */
+
+.pagina-acceso {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background: linear-gradient(135deg, #1d3fc4 0%, #2554e8 55%, #1a34a8 100%);
+}
+
+.acceso-panel {
+    width: min(1040px, 100%);
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    border-radius: 2rem;
+    overflow: hidden;
+    background: linear-gradient(140deg, #2a5cf0 0%, #1c3bb5 100%);
+    box-shadow: 0 30px 70px rgba(10, 25, 80, .45);
+}
+
+.acceso-panel-ancho {
+    width: min(1180px, 100%);
+    grid-template-columns: 0.85fr 1fr;
+}
+
+/* --- Lado de la ilustración --- */
+
+.acceso-ilustracion {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+    padding: 2.25rem 1.25rem;
+}
+
+.acceso-marca {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    color: #ffffff;
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+.acceso-marca .ti {
+    font-size: 1.9rem;
+    color: #2ee6d6;
+}
+
+.acceso-svg {
+    width: 100%;
+    height: auto;
+    max-height: 380px;
+}
+
+.acceso-lema {
+    margin: 0;
+    color: rgba(255, 255, 255, .82);
+    text-align: center;
+}
+
+/* --- Lado del formulario: tarjeta translúcida --- */
+
+.acceso-formulario {
+    position: relative;
+    z-index: 1;
+    margin: 1.75rem;
+    padding: 2.25rem;
+    border-radius: 1.5rem;
+    background: rgba(255, 255, 255, .82);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, .6);
+    box-shadow: 0 18px 40px rgba(10, 25, 80, .22);
+    overflow-y: auto;
+    max-height: calc(100vh - 7rem);
+}
+
+.acceso-titulo {
+    text-align: center;
+    font-weight: 700;
+    letter-spacing: .04em;
+    margin-bottom: 1.75rem;
+}
+
+/* Campos tipo píldora, sin borde, como en la referencia */
+.acceso-formulario .form-control,
+.acceso-formulario .form-select {
+    border: 0;
+    border-radius: 999px;
+    background: #e9edf5;
+    padding: .65rem 1.15rem;
+}
+
+.acceso-formulario .form-control:focus,
+.acceso-formulario .form-select:focus {
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(37, 84, 232, .25);
+}
+
+/* El ícono dentro del campo tiene que respetar el borde redondeado */
+.acceso-formulario .input-icon .form-control {
+    padding-left: 2.6rem;
+}
+
+.acceso-formulario .input-icon-addon {
+    left: .45rem;
+    color: #8a94a6;
+}
+
+.acceso-formulario .btn-acceso {
+    border-radius: 999px;
+    padding: .6rem 2.5rem;
+    font-weight: 600;
+}
+
+/* Selector Cliente / Empleado */
+.acceso-formulario .form-selectgroup-label {
+    border-radius: 999px;
+    padding: .45rem 1.1rem;
+}
+
+/* En pantallas angostas la ilustración estorba: se oculta */
+@media (max-width: 991.98px) {
+    .acceso-panel,
+    .acceso-panel-ancho {
+        grid-template-columns: 1fr;
+        width: min(560px, 100%);
+    }
+
+    .acceso-ilustracion {
+        padding: 1.75rem 1.5rem .5rem;
+        gap: .75rem;
+    }
+
+    .acceso-svg,
+    .acceso-lema {
+        display: none;
+    }
+
+    .acceso-marca {
+        justify-content: center;
+    }
+
+    .acceso-formulario {
+        margin: 1rem;
+        padding: 1.5rem;
+    }
 }

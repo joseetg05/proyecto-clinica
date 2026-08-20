@@ -1,41 +1,99 @@
-﻿@model ProyectoClinicaWeb.Controllers.FacturaConDetalle
+@model ProyectoClinicaWeb.Controllers.FacturaConDetalle
 @{
-    ViewData["Title"] = "Factura";
+    ViewData["Pretitulo"] = "Facturación";
+    ViewData["Title"] = "Factura de la cita #" + Model.Factura.IdCita;
 }
 
-<h2 class="mt-4">Factura</h2>
+@section Acciones {
+    <button type="button" class="btn btn-outline-secondary d-print-none" onclick="window.print()">
+        <i class="ti ti-printer me-1"></i>
+        Imprimir
+    </button>
+}
 
-<table class="table mt-3">
-    <thead><tr><th>Servicio</th><th>Cantidad</th><th>Precio unitario</th><th>Subtotal</th></tr></thead>
-    <tbody>
-        @foreach (var d in Model.Detalles)
-        {
-            <tr>
-                <td>@d.IdServicio</td>
-                <td>@d.Cantidad</td>
-                <td>₡@d.PrecioUnitario.ToString("N2")</td>
-                <td>₡@d.SubtotalLinea.ToString("N2")</td>
-            </tr>
-        }
-    </tbody>
-</table>
+<div class="row row-cards">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Detalle de servicios</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>Servicio</th>
+                            <th>Cantidad</th>
+                            <th>Precio unitario</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in Model.Detalles)
+                        {
+                            <tr>
+                                <td>@d.IdServicio</td>
+                                <td>@d.Cantidad</td>
+                                <td class="text-nowrap">₡@d.PrecioUnitario.ToString("N2")</td>
+                                <td class="text-end text-nowrap">₡@d.SubtotalLinea.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 
-<div class="text-end">
-    <p>Subtotal: ₡@Model.Factura.Subtotal.ToString("N2")</p>
-    <p>IVA: ₡@Model.Factura.Impuesto.ToString("N2")</p>
-    <h4>Total: ₡@Model.Factura.Total.ToString("N2")</h4>
-    <p>Estado: <strong>@Model.Factura.Estado</strong></p>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Resumen</h3>
+                <div class="card-actions">
+                    @if (Model.Factura.Estado == "Pendiente")
+                    {
+                        <span class="badge bg-orange-lt">Pendiente</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-green-lt">@Model.Factura.Estado</span>
+                    }
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-secondary">Subtotal</span>
+                    <span>₡@Model.Factura.Subtotal.ToString("N2")</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-secondary">IVA</span>
+                    <span>₡@Model.Factura.Impuesto.ToString("N2")</span>
+                </div>
+                <hr class="my-2" />
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="h3 mb-0">Total</span>
+                    <span class="h3 mb-0">₡@Model.Factura.Total.ToString("N2")</span>
+                </div>
+            </div>
+
+            @if (Model.Factura.Estado == "Pendiente")
+            {
+                <div class="card-footer d-print-none">
+                    <form asp-action="Pagar" method="post">
+                        <input type="hidden" name="idCita" value="@Model.Factura.IdCita" />
+                        <div class="mb-3">
+                            <label class="form-label">Método de pago</label>
+                            <select name="metodoPago" class="form-select">
+                                <option value="Efectivo">Efectivo</option>
+                                <option value="Tarjeta">Tarjeta</option>
+                                <option value="Sinpe">Sinpe</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="ti ti-cash me-1"></i>
+                            Registrar pago
+                        </button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
 </div>
-
-@if (Model.Factura.Estado == "Pendiente")
-{
-    <form asp-action="Pagar" method="post">
-        <input type="hidden" name="idCita" value="@Model.Factura.IdCita" />
-        <select name="metodoPago" class="form-select w-25 d-inline">
-            <option value="Efectivo">Efectivo</option>
-            <option value="Tarjeta">Tarjeta</option>
-            <option value="Sinpe">Sinpe</option>
-        </select>
-        <button type="submit" class="btn btn-success">Pagar</button>
-    </form>
-}

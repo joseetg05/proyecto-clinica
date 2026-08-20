@@ -1,0 +1,62 @@
+@* Ilustración del panel de acceso. Es un SVG propio para no depender de imágenes externas. *@
+<svg class="acceso-svg" viewBox="0 0 460 420" role="img" aria-label="Personal médico de la clínica">
+    <defs>
+        <linearGradient id="degradadoCirculo" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#2ee6d6" stop-opacity=".55" />
+            <stop offset="100%" stop-color="#12b5c9" stop-opacity=".35" />
+        </linearGradient>
+    </defs>
+
+    @* Círculos y líneas de fondo, como la referencia *@
+    <circle cx="175" cy="190" r="105" fill="url(#degradadoCirculo)" />
+    <circle cx="285" cy="205" r="90" fill="url(#degradadoCirculo)" />
+    <g stroke="#ffffff" stroke-opacity=".25" stroke-width="1.5">
+        <line x1="120" y1="95" x2="120" y2="300" />
+        <line x1="230" y1="95" x2="230" y2="300" />
+        <line x1="340" y1="95" x2="340" y2="300" />
+        <line x1="90" y1="150" x2="370" y2="150" />
+        <line x1="90" y1="245" x2="370" y2="245" />
+    </g>
+
+    @* Enfermera: uniforme turquesa *@
+    <g>
+        <path d="M150 205 q22 -10 44 0 l10 78 q-32 10 -64 0 z" fill="#2ee6d6" />
+        <rect x="156" y="283" width="14" height="66" rx="7" fill="#2ee6d6" />
+        <rect x="174" y="283" width="14" height="66" rx="7" fill="#2ee6d6" />
+        <ellipse cx="163" cy="354" rx="11" ry="6" fill="#ffffff" />
+        <ellipse cx="181" cy="354" rx="11" ry="6" fill="#ffffff" />
+        <rect x="141" y="212" width="11" height="58" rx="5.5" fill="#2ee6d6" />
+        <rect x="192" y="212" width="11" height="58" rx="5.5" fill="#2ee6d6" />
+        <circle cx="172" cy="182" r="21" fill="#f2c9a0" />
+        <path d="M151 180 q4 -26 21 -26 q17 0 21 26 q-8 -12 -21 -12 q-13 0 -21 12 z" fill="#2f3a4d" />
+        <rect x="176" y="248" width="30" height="24" rx="3" fill="#ffffff" />
+        <rect x="181" y="253" width="20" height="3" rx="1.5" fill="#c9d3e0" />
+        <rect x="181" y="260" width="20" height="3" rx="1.5" fill="#c9d3e0" />
+    </g>
+
+    @* Médico: bata blanca *@
+    <g>
+        <rect x="262" y="205" width="46" height="80" rx="8" fill="#2ee6d6" />
+        <path d="M262 200 q23 -12 46 0 l12 92 q-35 12 -70 0 z" fill="#ffffff" />
+        <path d="M285 200 l-12 26 l12 14 l12 -14 z" fill="#eef3fa" />
+        <rect x="268" y="290" width="14" height="60" rx="7" fill="#2ee6d6" />
+        <rect x="288" y="290" width="14" height="60" rx="7" fill="#2ee6d6" />
+        <ellipse cx="275" cy="355" rx="11" ry="6" fill="#ffffff" />
+        <ellipse cx="295" cy="355" rx="11" ry="6" fill="#ffffff" />
+        <rect x="250" y="210" width="12" height="62" rx="6" fill="#ffffff" />
+        <rect x="308" y="210" width="12" height="62" rx="6" fill="#ffffff" />
+        <circle cx="285" cy="178" r="21" fill="#8d5a3b" />
+        <path d="M264 176 q4 -25 21 -25 q17 0 21 25 q-9 -11 -21 -11 q-12 0 -21 11 z" fill="#3a2418" />
+        @* Estetoscopio *@
+        <path d="M276 214 q-6 26 9 34 q15 8 19 -14" fill="none" stroke="#1b3fb8" stroke-width="3" stroke-linecap="round" />
+        <circle cx="304" cy="232" r="5" fill="#1b3fb8" />
+    </g>
+
+    @* Planta *@
+    <g>
+        <path d="M92 300 q-22 -18 -20 -42 q22 4 26 26" fill="#2ee6d6" />
+        <path d="M100 300 q20 -22 16 -44 q-22 8 -24 30" fill="#1fbfae" />
+        <rect x="82" y="300" width="30" height="42" rx="4" fill="#3d4859" />
+        <rect x="79" y="296" width="36" height="10" rx="3" fill="#4c586b" />
+    </g>
+</svg>
