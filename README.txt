@@ -34,35 +34,55 @@ Cuentas de la demostracion
 Todas usan la contrasena: demo123
 
   Empleados
-    admin          Administrador
-    recepcion      Recepcionista
-    dr.ramirez     Medico (M001)
-    dra.quesada    Medico (M002)
-    recepcion.old  INACTIVO - no puede ingresar
+    admin, admin2          Administrador
+    recepcion, recepcion2, recepcion3   Recepcionista
+    dr.ramirez, dr.quesada, dr.mora,
+    dr.nunez, dr.fonseca, dr.castro     Medico
+    recepcion.old          INACTIVO - no puede ingresar
 
-  Clientes (el usuario es la identificacion)
-    102340567   Maria Jimenez Solis      1 cita completada con factura pagada y 1 reservada
-    118450023   Roberto Vargas Lopez     1 completada con factura pagada y 1 reservada
-    205340112   Ana Rodriguez Castro     1 completada con factura PENDIENTE y 1 reservada
-    119260680   Emanuel Torres Nunez     1 completada SIN factura y 1 cancelada
-    401230456   Sofia Herrera Blanco     1 completada con factura pendiente y 1 cancelada
-    123456789   Diego Salas Urena        1 cita reservada
-    305670889   Valeria Campos Rojas     cita para MANANA (no se puede cancelar)
-    208990334   Luis Mena Alfaro         INACTIVO - no puede ingresar
+  Clientes
+    El usuario es la identificacion del paciente. Por ejemplo:
+      102340567   Maria Jimenez Solis
+      118450023   Roberto Vargas Lopez
+      205340112   Ana Rodriguez Castro
+      119260680   Emanuel Torres Nunez
+      401230456   Sofia Herrera Blanco
+    Cada cliente tiene entre 16 y 18 citas, con completadas, reservadas y
+    canceladas, y facturas pagadas y pendientes.
+
+    INACTIVOS (no pueden ingresar): 208990334, 114560889, 302780991
+
+
+Que hay cargado
+---------------
+
+  MongoDB
+    12 especialidades  (2 inactivas)
+    14 medicos         (12 activos, 2 inactivos)
+    30 pacientes       (27 activos, 3 inactivos)
+    42 usuarios        (4 inactivos)
+    2880 horarios      6 semanas: 2 pasadas, la actual y 3 siguientes
+    datos de la clinica
+
+  SQL Server
+    12 servicios       (2 descontinuados)
+    470 citas          260 completadas, 170 reservadas, 40 canceladas
+    245 facturas       164 pagadas (Efectivo, Tarjeta y Sinpe) y 81 pendientes
 
 
 Que se puede mostrar con estos datos
 ------------------------------------
 
-  - Los tres roles de empleado y los clientes.
-  - Cuentas inactivas que no pueden ingresar (recepcion.old, 208990334).
-  - Medico inactivo (M006) que no aparece al agendar.
-  - Especialidad inactiva (Nutricion) y servicio descontinuado.
-  - Citas en los tres estados: Completada, Reservada y Cancelada.
-  - Facturas pagadas (Efectivo y Tarjeta) y pendientes de pago.
-  - La cita #5 de Emanuel Torres esta completada SIN factura: sirve para
-    cobrar en vivo durante la presentacion.
-  - La cita de Valeria Campos es para manana: al intentar cancelarla el
-    sistema avisa que faltan menos de 2 dias.
-  - Horarios de 4 semanas (la pasada, la actual y las dos siguientes) para
-    navegar la agenda semanal hacia atras y hacia adelante.
+  - Los tres roles de empleado y los clientes, cada uno con su menu.
+  - Cuentas inactivas que no pueden ingresar.
+  - Medicos inactivos (M013, M014) que no aparecen al agendar.
+  - Especialidades inactivas y servicios descontinuados.
+  - Cinco medicos comparten Medicina General: al buscar por esa especialidad
+    hay que elegir entre varios, como pide el enunciado.
+  - Agendas semanales con citas asignadas y espacios libres, con los datos
+    del paciente en cada cita.
+  - Citas en los tres estados y facturas pagadas y pendientes.
+  - 15 citas completadas SIN factura: sirven para cobrar en vivo.
+  - Hay citas para el dia siguiente: al intentar cancelarlas el sistema avisa
+    que faltan menos de 2 dias de anticipacion.
+  - Navegacion de la agenda hacia semanas anteriores y siguientes.

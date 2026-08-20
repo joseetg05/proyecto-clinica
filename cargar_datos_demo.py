@@ -1,9 +1,8 @@
-"""Carga un juego de datos completo para la demostración del sistema.
+"""Carga un juego de datos grande y completo para la demostración del sistema.
 
-BORRA todo lo que haya en MongoDB y en SQL Server y lo reemplaza por datos
-pensados para mostrar el sistema funcionando: médicos y pacientes activos e
-inactivos, horarios de varias semanas, citas en los tres estados y facturas
-pendientes y pagadas.
+BORRA todo lo que haya en MongoDB y en SQL Server y lo reemplaza por datos de
+una clínica en operación: doce médicos, treinta pacientes, seis semanas de
+horarios, y citas y facturas en todos los estados posibles.
 
 Se ejecuta desde la raíz del proyecto:
     python cargar_datos_demo.py
@@ -11,6 +10,7 @@ Se ejecuta desde la raíz del proyecto:
 Todas las cuentas quedan con la contraseña: demo123
 """
 
+import random
 from datetime import date, timedelta
 
 from Entidades.cita import Cita
@@ -34,17 +34,108 @@ CONTRASENA_DEMO = "demo123"
 # sirviendo cualquier día que se ejecute
 HOY = date.today()
 
+# Semilla fija: el juego de datos sale igual cada vez que se corre el script
+random.seed(2026)
 
-def _fecha(dias: int) -> str:
-    """Retorna la fecha de hoy más (o menos) los días indicados, como texto.
+# Horas de atención de cada médico (slots de 30 minutos)
+HORAS = ["08:00", "08:30", "09:00", "09:30",
+         "10:00", "10:30", "11:00", "11:30"]
 
-    Si cae sábado o domingo se corre al lunes siguiente, porque los horarios
-    solo se generan de lunes a viernes.
-    """
-    fecha = HOY + timedelta(days=dias)
-    while fecha.weekday() > 4:
-        fecha += timedelta(days=1)
-    return fecha.strftime("%Y-%m-%d")
+# Semanas que se generan: dos hacia atrás, la actual y tres hacia adelante
+SEMANAS_ATRAS = 2
+SEMANAS_ADELANTE = 3
+
+
+# ---------------------------------------------------------------------------
+# Datos base
+# ---------------------------------------------------------------------------
+
+# (id, nombre, activo)
+ESPECIALIDADES = [
+    (1, "Medicina General", True),
+    (2, "Cardiología", True),
+    (3, "Pediatría", True),
+    (4, "Dermatología", True),
+    (5, "Oftalmología", True),
+    (6, "Ginecología", True),
+    (7, "Ortopedia", True),
+    (8, "Neurología", True),
+    (9, "Psiquiatría", True),
+    (10, "Odontología", True),
+    (11, "Nutrición", False),          # inactiva
+    (12, "Medicina del deporte", False),  # inactiva
+]
+
+# (codigo, identificacion, nombre, apellido1, apellido2, especialidades, activo)
+MEDICOS = [
+    ("M001", "105340221", "Carlos", "Ramírez", "Solano", [2, 1], True),
+    ("M002", "204580332", "Laura", "Quesada", "Mora", [3, 1], True),
+    ("M003", "108970445", "Andrés", "Mora", "Vega", [4, 2], True),
+    ("M004", "303450778", "Patricia", "Núñez", "Rojas", [5], True),
+    ("M005", "112230669", "Javier", "Fonseca", "Arias", [6, 1], True),
+    ("M006", "115560998", "Mariana", "Castro", "Rivas", [7], True),
+    ("M007", "205670334", "Diego", "Alvarado", "Pérez", [8, 1], True),
+    ("M008", "118920556", "Silvia", "Bermúdez", "León", [9], True),
+    ("M009", "402310889", "Rodrigo", "Chaves", "Muñoz", [10], True),
+    ("M010", "109450223", "Gabriela", "Sandoval", "Cruz", [1, 3], True),
+    ("M011", "207890112", "Fernando", "Zamora", "Gutiérrez", [2, 7], True),
+    ("M012", "113670998", "Adriana", "Villalobos", "Soto", [4, 6], True),
+    # Médicos eliminados: no deben aparecer en las búsquedas ni al agendar
+    ("M013", "104450667", "Esteban", "Rojas", "Duarte", [1], False),
+    ("M014", "306780445", "Karla", "Méndez", "Aguilar", [5], False),
+]
+
+# (identificacion, nacionalidad, nombre, apellido1, apellido2, padecimientos, tratamientos, activo)
+PACIENTES = [
+    ("102340567", "Costarricense", "María", "Jiménez", "Solís", ["Hipertensión"], ["Enalapril 10mg"], True),
+    ("118450023", "Costarricense", "Roberto", "Vargas", "López", [], [], True),
+    ("205340112", "Costarricense", "Ana", "Rodríguez", "Castro", ["Asma"], ["Salbutamol"], True),
+    ("119260680", "Costarricense", "Emanuel", "Torres", "Núñez", [], [], True),
+    ("401230456", "Nicaragüense", "Sofía", "Herrera", "Blanco", ["Diabetes tipo 2"], ["Metformina 850mg"], True),
+    ("123456789", "Costarricense", "Diego", "Salas", "Ureña", [], [], True),
+    ("305670889", "Panameña", "Valeria", "Campos", "Rojas", [], [], True),
+    ("208990334", "Costarricense", "Luis", "Mena", "Alfaro", [], [], False),
+    ("110230445", "Costarricense", "Andrea", "Solís", "Méndez", ["Migraña"], [], True),
+    ("206780991", "Costarricense", "José", "Aguilar", "Ramírez", ["Colesterol alto"], ["Atorvastatina"], True),
+    ("304560223", "Costarricense", "Carmen", "Bolaños", "Vega", [], [], True),
+    ("107890334", "Salvadoreña", "Ricardo", "Pineda", "Cruz", ["Gastritis"], ["Omeprazol"], True),
+    ("209340778", "Costarricense", "Lucía", "Fernández", "Mora", [], [], True),
+    ("115670445", "Costarricense", "Manuel", "Ortiz", "Chaves", ["Hipertensión", "Diabetes tipo 2"], ["Losartán", "Insulina"], True),
+    ("303450112", "Costarricense", "Gabriela", "Ruiz", "Sandoval", [], [], True),
+    ("111230889", "Colombiana", "Sebastián", "Rojas", "Peña", [], [], True),
+    ("207560334", "Costarricense", "Daniela", "Cordero", "Blanco", ["Anemia"], ["Sulfato ferroso"], True),
+    ("305890667", "Costarricense", "Óscar", "Navarro", "León", [], [], True),
+    ("113450223", "Costarricense", "Fabiola", "Guzmán", "Arias", [], [], True),
+    ("208670991", "Costarricense", "Alberto", "Cruz", "Zamora", ["Artritis"], ["Ibuprofeno"], True),
+    ("301230445", "Venezolana", "Isabel", "Márquez", "Torres", [], [], True),
+    ("116780334", "Costarricense", "Tomás", "Delgado", "Vargas", [], [], True),
+    ("204450778", "Costarricense", "Rebeca", "Espinoza", "Mata", ["Tiroides"], ["Levotiroxina"], True),
+    ("309560112", "Costarricense", "Ignacio", "Brenes", "Quirós", [], [], True),
+    ("117890223", "Costarricense", "Natalia", "Vega", "Sánchez", [], [], True),
+    ("205230667", "Hondureña", "Marcos", "Reyes", "Flores", ["Obesidad"], [], True),
+    ("308670445", "Costarricense", "Paula", "Arce", "Montero", [], [], True),
+    ("114560889", "Costarricense", "Esteban", "Lobo", "Calderón", [], [], False),
+    ("206340223", "Costarricense", "Verónica", "Trejos", "Alfaro", ["Depresión"], ["Sertralina"], True),
+    ("302780991", "Costarricense", "Hugo", "Segura", "Barrantes", [], [], False),
+]
+
+# (nombre, precio, descripcion, activo)
+SERVICIOS = [
+    ("Consulta general", 25000, "Consulta médica general de valoración", True),
+    ("Consulta especializada", 40000, "Consulta con médico especialista", True),
+    ("Consulta de control", 18000, "Seguimiento de un tratamiento en curso", True),
+    ("Toma de presión arterial", 5000, "Control de presión arterial", True),
+    ("Aplicación de inyección", 8000, "Aplicación de medicamento inyectable", True),
+    ("Electrocardiograma", 35000, "Estudio del ritmo cardíaco", True),
+    ("Laboratorio básico", 18000, "Hemograma y química sanguínea", True),
+    ("Ultrasonido", 45000, "Estudio por ultrasonido", True),
+    ("Curación de herida", 12000, "Limpieza y vendaje", True),
+    ("Vacunación", 15000, "Aplicación de vacuna", True),
+    ("Consulta a domicilio", 60000, "Servicio descontinuado", False),
+    ("Radiografía", 30000, "Servicio trasladado a otro proveedor", False),
+]
+
+METODOS_PAGO = ["Efectivo", "Tarjeta", "Sinpe"]
 
 
 # ---------------------------------------------------------------------------
@@ -52,100 +143,82 @@ def _fecha(dias: int) -> str:
 # ---------------------------------------------------------------------------
 
 def cargar_especialidades() -> list:
-    """Seis especialidades activas y una inactiva, para mostrar el estado"""
-    especialidades = [
-        Especialidad(1, "Cardiología"),
-        Especialidad(2, "Pediatría"),
-        Especialidad(3, "Medicina General"),
-        Especialidad(4, "Dermatología"),
-        Especialidad(5, "Oftalmología"),
-        Especialidad(6, "Ginecología"),
-        Especialidad(7, "Nutrición", activo=False),
-    ]
+    """Guarda el catálogo de especialidades"""
+    especialidades = [Especialidad(id_e, nombre, activo)
+                      for id_e, nombre, activo in ESPECIALIDADES]
     repositorio.guardar_especialidades(especialidades)
     return especialidades
 
 
 def cargar_medicos() -> list:
-    """Cinco médicos activos con varias especialidades y uno inactivo"""
-    medicos = [
-        Medico("M001", "105340221", "Carlos", "Ramírez", "Solano",
-               "83421100", "c.ramirez@personal.com",
-               "22341100", "c.ramirez@clinica.com", [1, 3]),
-        Medico("M002", "204580332", "Laura", "Quesada", "Mora",
-               "83421101", "l.quesada@personal.com",
-               "22341101", "l.quesada@clinica.com", [2, 3]),
-        Medico("M003", "108970445", "Andrés", "Mora", "Vega",
-               "83421102", "a.mora@personal.com",
-               "22341102", "a.mora@clinica.com", [4, 1]),
-        Medico("M004", "303450778", "Patricia", "Núñez", "Rojas",
-               "83421103", "p.nunez@personal.com",
-               "22341103", "p.nunez@clinica.com", [5]),
-        Medico("M005", "112230669", "Javier", "Fonseca", "Arias",
-               "83421104", "j.fonseca@personal.com",
-               "22341104", "j.fonseca@clinica.com", [6, 3]),
-        # Médico eliminado: no debe aparecer en las búsquedas ni al agendar
-        Medico("M006", "115560998", "Elena", "Castro", "Rivas",
-               "83421105", "e.castro@personal.com",
-               "22341105", "e.castro@clinica.com", [3], activo=False),
-    ]
+    """Guarda los médicos. Los teléfonos y correos se arman a partir del código"""
+    medicos = []
+    for i, (codigo, identificacion, nombre, ap1, ap2, especialidades, activo) in enumerate(MEDICOS):
+        inicial = nombre[0].lower()
+        apellido = ap1.lower().replace("í", "i").replace("é", "e").replace("ú", "u").replace("ñ", "n")
+        medicos.append(Medico(
+            codigo, identificacion, nombre, ap1, ap2,
+            f"8342{1100 + i}", f"{inicial}.{apellido}@personal.com",
+            f"2234{1100 + i}", f"{inicial}.{apellido}@clinica.com",
+            list(especialidades), activo
+        ))
     repositorio.guardar_medicos(medicos)
     return medicos
 
 
 def cargar_pacientes() -> list:
-    """Siete pacientes activos y uno inactivo"""
-    pacientes = [
-        Paciente("102340567", "Costarricense", "María", "Jiménez", "Solís",
-                 "88112233", "maria.jimenez@correo.com",
-                 padecimientos=["Hipertensión"], tratamientos=["Enalapril 10mg"]),
-        Paciente("118450023", "Costarricense", "Roberto", "Vargas", "López",
-                 "87892345", "r.vargas@correo.com"),
-        Paciente("205340112", "Costarricense", "Ana", "Rodríguez", "Castro",
-                 "86554433", "ana.rodriguez@correo.com",
-                 padecimientos=["Asma"]),
-        Paciente("119260680", "Costarricense", "Emanuel", "Torres", "Núñez",
-                 "85667788", "emanuel.torres@correo.com"),
-        Paciente("401230456", "Nicaragüense", "Sofía", "Herrera", "Blanco",
-                 "84223344", "sofia.herrera@correo.com",
-                 padecimientos=["Diabetes tipo 2"], tratamientos=["Metformina 850mg"]),
-        Paciente("123456789", "Costarricense", "Diego", "Salas", "Ureña",
-                 "83445566", "diego.salas@correo.com"),
-        Paciente("305670889", "Panameña", "Valeria", "Campos", "Rojas",
-                 "82337788", "valeria.campos@correo.com"),
-        # Paciente eliminado: no puede agendar citas
-        Paciente("208990334", "Costarricense", "Luis", "Mena", "Alfaro",
-                 "81119900", "luis.mena@correo.com", activo=False),
-    ]
+    """Guarda los pacientes. Los teléfonos y correos se arman a partir del nombre"""
+    pacientes = []
+    for i, (identificacion, nacionalidad, nombre, ap1, ap2,
+            padecimientos, tratamientos, activo) in enumerate(PACIENTES):
+        limpio = (nombre + "." + ap1).lower()
+        for viejo, nuevo in [("á", "a"), ("é", "e"), ("í", "i"), ("ó", "o"),
+                             ("ú", "u"), ("ñ", "n")]:
+            limpio = limpio.replace(viejo, nuevo)
+        pacientes.append(Paciente(
+            identificacion, nacionalidad, nombre, ap1, ap2,
+            f"8{6000000 + i * 111111}"[:8], f"{limpio}@correo.com",
+            padecimientos=list(padecimientos),
+            tratamientos=list(tratamientos),
+            activo=activo
+        ))
     repositorio.guardar_pacientes(pacientes)
     return pacientes
 
 
-def cargar_usuarios() -> list:
-    """Cuentas de los tres roles de empleado y de varios clientes.
-    Se incluye un empleado y un cliente inactivos, que no pueden ingresar."""
-    clave = generar_hash(CONTRASENA_DEMO)
+def cargar_usuarios(medicos: list, pacientes: list) -> list:
+    """Cuentas de empleados y de clientes.
 
+    Se incluyen cuentas inactivas, que el sistema no debe dejar ingresar.
+    """
+    clave = generar_hash(CONTRASENA_DEMO)
     usuarios = [
         Usuario("admin", clave, "Administrador"),
+        Usuario("admin2", clave, "Administrador"),
         Usuario("recepcion", clave, "Recepcionista"),
-        Usuario("dr.ramirez", clave, "Medico", referencia="M001"),
-        Usuario("dra.quesada", clave, "Medico", referencia="M002"),
+        Usuario("recepcion2", clave, "Recepcionista"),
+        Usuario("recepcion3", clave, "Recepcionista"),
         # Empleado eliminado: no debe poder ingresar
         Usuario("recepcion.old", clave, "Recepcionista", activo=False),
-
-        Usuario("102340567", clave, "Cliente", referencia="102340567"),
-        Usuario("118450023", clave, "Cliente", referencia="118450023"),
-        Usuario("205340112", clave, "Cliente", referencia="205340112"),
-        Usuario("119260680", clave, "Cliente", referencia="119260680"),
-        Usuario("401230456", clave, "Cliente", referencia="401230456"),
-        Usuario("123456789", clave, "Cliente", referencia="123456789"),
-        # Esta clienta tiene una cita para mañana: sirve para mostrar que el
-        # sistema no deja cancelar con menos de 2 días de anticipación
-        Usuario("305670889", clave, "Cliente", referencia="305670889"),
-        # Cliente eliminado: no debe poder ingresar
-        Usuario("208990334", clave, "Cliente", referencia="208990334", activo=False),
     ]
+
+    # Cuenta para los primeros seis médicos activos
+    activos = [m for m in medicos if m.activo]
+    for medico in activos[:6]:
+        apellido = medico.apellido1.lower()
+        for viejo, nuevo in [("á", "a"), ("é", "e"), ("í", "i"), ("ó", "o"),
+                             ("ú", "u"), ("ñ", "n")]:
+            apellido = apellido.replace(viejo, nuevo)
+        usuarios.append(Usuario(f"dr.{apellido}", clave, "Medico",
+                                referencia=medico.codigo))
+
+    # Un cliente por paciente: el usuario es la identificación.
+    # Los pacientes eliminados también tienen cuenta, pero inactiva.
+    for paciente in pacientes:
+        usuarios.append(Usuario(paciente.identificacion, clave, "Cliente",
+                                referencia=paciente.identificacion,
+                                activo=paciente.activo))
+
     repositorio.guardar_usuarios(usuarios)
     return usuarios
 
@@ -165,33 +238,31 @@ def cargar_clinica() -> Clinica:
     return clinica
 
 
-def cargar_horarios(codigos_medicos: list) -> list:
-    """Genera slots de 30 minutos para cada médico activo.
+def cargar_horarios(codigos: list) -> list:
+    """Genera los slots de atención de cada médico activo.
 
-    Se cubren cuatro semanas: la pasada (para el historial), la actual y las
-    dos siguientes (dentro del mes de anticipación que permite el sistema).
+    Cubre desde dos semanas atrás (para el historial) hasta tres semanas
+    adelante, siempre de lunes a viernes.
     """
-    horas = ["08:00", "08:30", "09:00", "09:30", "10:00", "10:30"]
     horarios = []
     siguiente_id = 1
 
-    # Lunes de la semana pasada
-    lunes_actual = HOY - timedelta(days=(HOY.weekday()))
-    primer_lunes = lunes_actual - timedelta(days=7)
+    lunes_actual = HOY - timedelta(days=HOY.weekday())
+    primer_lunes = lunes_actual - timedelta(days=7 * SEMANAS_ATRAS)
+    total_semanas = SEMANAS_ATRAS + 1 + SEMANAS_ADELANTE
 
-    for semana in range(4):
+    for semana in range(total_semanas):
         for dia in range(5):                      # lunes a viernes
             fecha = primer_lunes + timedelta(days=semana * 7 + dia)
-            for codigo in codigos_medicos:
-                for hora in horas:
+            for codigo in codigos:
+                for hora in HORAS:
                     fin_h = int(hora[:2])
                     fin_m = int(hora[3:]) + 30
                     if fin_m >= 60:
                         fin_h += 1
                         fin_m -= 60
                     horarios.append(Horario(
-                        siguiente_id, codigo,
-                        fecha.strftime("%Y-%m-%d"),
+                        siguiente_id, codigo, fecha.strftime("%Y-%m-%d"),
                         hora, f"{fin_h:02d}:{fin_m:02d}"
                     ))
                     siguiente_id += 1
@@ -216,75 +287,59 @@ def limpiar_sql() -> None:
 
 
 def cargar_servicios() -> list:
-    """Catálogo de servicios facturables, con uno inactivo"""
-    servicios = [
-        Servicio(None, "Consulta general", 25000, "Consulta médica general de valoración"),
-        Servicio(None, "Consulta especializada", 40000, "Consulta con médico especialista"),
-        Servicio(None, "Toma de presión arterial", 5000, "Control de presión arterial"),
-        Servicio(None, "Aplicación de inyección", 8000, "Aplicación de medicamento inyectable"),
-        Servicio(None, "Electrocardiograma", 35000, "Estudio del ritmo cardíaco"),
-        Servicio(None, "Laboratorio básico", 18000, "Hemograma y química sanguínea"),
-        # Servicio descontinuado: no debe ofrecerse al cobrar
-        Servicio(None, "Consulta a domicilio", 60000, "Servicio descontinuado", activo=False),
-    ]
-    for s in servicios:
-        s.id_servicio = repositorio.insertar_servicio(s)
+    """Catálogo de servicios facturables"""
+    servicios = []
+    for nombre, precio, descripcion, activo in SERVICIOS:
+        servicio = Servicio(None, nombre, precio, descripcion, activo)
+        servicio.id_servicio = repositorio.insertar_servicio(servicio)
+        servicios.append(servicio)
     return servicios
 
 
-def _ocupar(horarios: list, codigo: str, fecha: str, hora: str):
-    """Busca el slot de ese médico, fecha y hora, y lo marca como ocupado"""
-    for h in horarios:
-        if h.codigo_medico == codigo and h.fecha == fecha and h.hora_inicio == hora:
-            h.disponible = False
-            return h
-    return None
+def cargar_citas(horarios: list, pacientes: list) -> list:
+    """Crea muchas citas en los tres estados, repartidas entre los pacientes.
 
-
-def cargar_citas(horarios: list) -> list:
-    """Crea citas en los tres estados: completadas, reservadas y canceladas.
-
-    Cada cita ocupa su slot, menos las canceladas, que lo liberan.
+    Las pasadas quedan Completadas, las futuras Reservadas, y algunas
+    Canceladas. Cada cita ocupa su slot; las canceladas lo liberan.
     """
-    lunes_pasado = (HOY - timedelta(days=HOY.weekday() + 7)).strftime("%Y-%m-%d")
-    martes_pasado = (HOY - timedelta(days=HOY.weekday() + 6)).strftime("%Y-%m-%d")
+    activos = [p.identificacion for p in pacientes if p.activo]
 
-    # (paciente, médico, fecha, hora, estado)
-    planeadas = [
-        # --- Completadas la semana pasada: sirven para el historial y el cobro
-        ("102340567", "M001", lunes_pasado, "08:00", "Completada"),
-        ("118450023", "M002", lunes_pasado, "09:00", "Completada"),
-        ("205340112", "M001", martes_pasado, "08:30", "Completada"),
-        ("401230456", "M003", martes_pasado, "10:00", "Completada"),
-        ("119260680", "M005", lunes_pasado, "10:30", "Completada"),
+    # Los slots se agrupan en pasados y futuros para repartir las citas
+    hoy_texto = HOY.strftime("%Y-%m-%d")
+    manana_texto = (HOY + timedelta(days=1)).strftime("%Y-%m-%d")
 
-        # --- Reservadas a futuro: se pueden reprogramar y cancelar
-        ("102340567", "M001", _fecha(7), "08:00", "Reservada"),
-        ("118450023", "M004", _fecha(8), "09:00", "Reservada"),
-        ("205340112", "M002", _fecha(9), "10:00", "Reservada"),
-        ("123456789", "M005", _fecha(14), "08:30", "Reservada"),
+    pasados = [h for h in horarios if h.fecha < hoy_texto]
+    de_manana = [h for h in horarios if h.fecha == manana_texto]
+    futuros = [h for h in horarios if h.fecha > manana_texto]
 
-        # --- Reservada para mañana: NO se puede cancelar (regla de 2 días)
-        ("305670889", "M003", _fecha(1), "09:30", "Reservada"),
+    random.shuffle(pasados)
+    random.shuffle(de_manana)
+    random.shuffle(futuros)
 
-        # --- Canceladas
-        ("119260680", "M002", _fecha(10), "08:00", "Cancelada"),
-        ("401230456", "M001", _fecha(11), "10:30", "Cancelada"),
-    ]
+    planeadas = []
+
+    # 260 citas ya atendidas: llenan las agendas de las semanas pasadas
+    for i, slot in enumerate(pasados[:260]):
+        planeadas.append((activos[i % len(activos)], slot, "Completada"))
+
+    # 160 citas reservadas a futuro (se pueden reprogramar y cancelar)
+    for i, slot in enumerate(futuros[:160]):
+        planeadas.append((activos[(i + 7) % len(activos)], slot, "Reservada"))
+
+    # 10 citas para mañana: NO se pueden cancelar (regla de los 2 días)
+    for i, slot in enumerate(de_manana[:10]):
+        planeadas.append((activos[(i + 3) % len(activos)], slot, "Reservada"))
+
+    # 40 citas canceladas
+    for i, slot in enumerate(futuros[160:200]):
+        planeadas.append((activos[(i + 13) % len(activos)], slot, "Cancelada"))
 
     citas = []
-    for identificacion, codigo, fecha, hora, estado in planeadas:
-        slot = _ocupar(horarios, codigo, fecha, hora)
-        if slot is None:
-            print(f"  OJO: no hay slot para {codigo} el {fecha} a las {hora}")
-            continue
+    for identificacion, slot, estado in planeadas:
+        slot.disponible = (estado == "Cancelada")
 
-        # Las canceladas liberan el slot, como hace el sistema al cancelar
-        if estado == "Cancelada":
-            slot.disponible = True
-
-        cita = Cita(None, identificacion, codigo, slot.id_horario,
-                    fecha, hora, estado)
+        cita = Cita(None, identificacion, slot.codigo_medico, slot.id_horario,
+                    slot.fecha, slot.hora_inicio, estado)
         cita.id_cita = repositorio.insertar_cita(cita)
         citas.append(cita)
 
@@ -293,31 +348,36 @@ def cargar_citas(horarios: list) -> list:
 
 
 def cargar_facturas(citas: list, servicios: list) -> list:
-    """Factura las citas completadas: dos pagadas, dos pendientes y una sin
-    facturar, para poder mostrar el cobro en vivo durante la demostración."""
-    completadas = [c for c in citas if c.estado == "Completada"]
+    """Factura la mayoría de las citas completadas.
 
-    # (cita, [(servicio, cantidad)], estado, metodo_pago)
-    planeadas = [
-        (completadas[0], [(servicios[0], 1), (servicios[2], 2)], "Pagada", "Efectivo"),
-        (completadas[1], [(servicios[1], 1), (servicios[4], 1)], "Pagada", "Tarjeta"),
-        (completadas[2], [(servicios[0], 1)], "Pendiente", None),
-        (completadas[3], [(servicios[5], 1), (servicios[3], 1)], "Pendiente", None),
-        # completadas[4] queda SIN factura: es la que se cobra en la demo
-    ]
+    Quedan pagadas unas, pendientes otras, y cinco citas completadas se dejan
+    SIN factura para poder cobrarlas en vivo durante la presentación.
+    """
+    completadas = [c for c in citas if c.estado == "Completada"]
+    activos = [s for s in servicios if s.activo]
 
     facturas = []
-    for cita, lineas, estado, metodo in planeadas:
+    # Las últimas quince quedan sin facturar
+    for i, cita in enumerate(completadas[:-15]):
+        # Entre uno y tres servicios por factura
+        elegidos = random.sample(activos, random.randint(1, 3))
+        lineas = [(s, random.randint(1, 2)) for s in elegidos]
         subtotal = sum(s.precio * cantidad for s, cantidad in lineas)
+
+        # Dos de cada tres facturas quedan pagadas
+        pagada = (i % 3 != 2)
+        estado = "Pagada" if pagada else "Pendiente"
+        metodo = random.choice(METODOS_PAGO) if pagada else None
 
         factura = Factura(None, cita.id_cita, cita.identificacion_paciente,
                           subtotal=subtotal, estado=estado, metodo_pago=metodo)
         factura.id_factura = repositorio.insertar_factura(factura)
 
         for servicio, cantidad in lineas:
-            detalle = DetalleFactura(None, factura.id_factura,
-                                     servicio.id_servicio, cantidad, servicio.precio)
-            repositorio.insertar_detalle_factura(detalle)
+            repositorio.insertar_detalle_factura(DetalleFactura(
+                None, factura.id_factura, servicio.id_servicio,
+                cantidad, servicio.precio
+            ))
 
         facturas.append(factura)
 
@@ -338,29 +398,36 @@ def main():
 
     print("\nCargando MongoDB:")
     especialidades = cargar_especialidades()
-    print(f"  especialidades: {len(especialidades)} (1 inactiva)")
+    inactivas = len([e for e in especialidades if not e.activo])
+    print(f"  especialidades: {len(especialidades)} ({inactivas} inactivas)")
 
     medicos = cargar_medicos()
     activos = [m for m in medicos if m.activo]
-    print(f"  médicos: {len(medicos)} ({len(activos)} activos, 1 inactivo)")
+    print(f"  médicos: {len(medicos)} ({len(activos)} activos, "
+          f"{len(medicos) - len(activos)} inactivos)")
 
     pacientes = cargar_pacientes()
-    print(f"  pacientes: {len(pacientes)} (1 inactivo)")
+    pac_activos = len([p for p in pacientes if p.activo])
+    print(f"  pacientes: {len(pacientes)} ({pac_activos} activos, "
+          f"{len(pacientes) - pac_activos} inactivos)")
 
-    usuarios = cargar_usuarios()
-    print(f"  usuarios: {len(usuarios)} (2 inactivos)")
+    usuarios = cargar_usuarios(medicos, pacientes)
+    usr_inactivos = len([u for u in usuarios if not u.activo])
+    print(f"  usuarios: {len(usuarios)} ({usr_inactivos} inactivos)")
 
     cargar_clinica()
     print("  datos de la clínica: cargados")
 
     horarios = cargar_horarios([m.codigo for m in activos])
-    print(f"  horarios: {len(horarios)} slots en 4 semanas")
+    semanas = SEMANAS_ATRAS + 1 + SEMANAS_ADELANTE
+    print(f"  horarios: {len(horarios)} slots en {semanas} semanas")
 
     print("\nCargando SQL Server:")
     servicios = cargar_servicios()
-    print(f"  servicios: {len(servicios)} (1 inactivo)")
+    serv_inactivos = len([s for s in servicios if not s.activo])
+    print(f"  servicios: {len(servicios)} ({serv_inactivos} inactivos)")
 
-    citas = cargar_citas(horarios)
+    citas = cargar_citas(horarios, pacientes)
     completadas = len([c for c in citas if c.estado == "Completada"])
     reservadas = len([c for c in citas if c.estado == "Reservada"])
     canceladas = len([c for c in citas if c.estado == "Cancelada"])
@@ -369,14 +436,18 @@ def main():
 
     facturas = cargar_facturas(citas, servicios)
     pagadas = len([f for f in facturas if f.estado == "Pagada"])
+    total_facturado = sum(f.total for f in facturas if f.estado == "Pagada")
     print(f"  facturas: {len(facturas)} ({pagadas} pagadas, "
           f"{len(facturas) - pagadas} pendientes)")
+    print(f"  cobrado: {total_facturado:,.2f} colones")
+    print(f"  citas completadas SIN factura (para cobrar en vivo): "
+          f"{completadas - len(facturas)}")
 
     print("\nListo. Todas las cuentas usan la contraseña:", CONTRASENA_DEMO)
-    print("\n  Empleados:  admin | recepcion | dr.ramirez | dra.quesada")
-    print("  Clientes:   102340567 | 118450023 | 205340112 | 119260680")
-    print("              401230456 | 123456789 | 305670889")
-    print("  Inactivos:  recepcion.old | 208990334  (no pueden ingresar)")
+    print("\n  Empleados:  admin | admin2 | recepcion | recepcion2 | recepcion3")
+    print("  Médicos:    dr.ramirez | dr.quesada | dr.mora | dr.nunez | dr.fonseca | dr.castro")
+    print("  Clientes:   la identificación del paciente (ej: 102340567)")
+    print("  Inactivos:  recepcion.old | 208990334 | 114560889 | 302780991")
 
 
 if __name__ == "__main__":
