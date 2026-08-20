@@ -277,7 +277,7 @@ namespace ProyectoClinicaWeb.Controllers
             return RedirectToAction("GenerarHorarios");
         }
 
-        // GET: /Empleado/HorarioSemanal -> se elige el médico de la lista
+        // GET: /Empleado/HorarioSemanal -> formulario de búsqueda del médico
         [HttpGet]
         public async Task<IActionResult> HorarioSemanal()
         {
