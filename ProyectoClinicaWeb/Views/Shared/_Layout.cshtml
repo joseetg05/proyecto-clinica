@@ -90,6 +90,12 @@
                                     <span class="nav-link-title">Generar horarios</span>
                                 </a>
                             </li>
+                            <li class="nav-item @Activo("Facturacion")">
+                                <a class="nav-link" asp-controller="Facturacion" asp-action="Index">
+                                    <span class="nav-link-icon"><i class="ti ti-cash"></i></span>
+                                    <span class="nav-link-title">Cobrar citas</span>
+                                </a>
+                            </li>
                             <li class="nav-item @Activo("Empleado", "HorarioSemanal")">
                                 <a class="nav-link" asp-controller="Empleado" asp-action="HorarioSemanal">
                                     <span class="nav-link-icon"><i class="ti ti-calendar-week"></i></span>

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ProyectoClinicaWeb.Models;
 using ProyectoClinicaWeb.Servicios;
+using System.Text.Json.Serialization;
 
 namespace ProyectoClinicaWeb.Controllers
 {
@@ -14,6 +15,40 @@ namespace ProyectoClinicaWeb.Controllers
         }
 
         private bool EsEmpleado() => HttpContext.Session.GetString("TipoUsuario") == "Empleado";
+
+        // Facturacion -> el empleado busca la cita que va a cobrar
+        [HttpGet]
+        public async Task<IActionResult> Index(string? identificacion, string? fecha)
+        {
+            if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
+            var citas = new List<Cita>();
+            var seBusco = !string.IsNullOrWhiteSpace(identificacion) || !string.IsNullOrWhiteSpace(fecha);
+
+            if (seBusco)
+            {
+                // El socket filtra por identificación del paciente o por fecha
+                var filtros = !string.IsNullOrWhiteSpace(identificacion)
+                    ? (object)new { identificacion_paciente = identificacion }
+                    : new { fecha };
+
+                var respuesta = await _servicioClinica.ListarCitasAsync(filtros);
+
+                if (!respuesta.FueExitoso)
+                {
+                    TempData["MensajeError"] = respuesta.Mensaje;
+                }
+                else
+                {
+                    citas = respuesta.Leer<List<Cita>>() ?? new();
+                }
+            }
+
+            ViewBag.Identificacion = identificacion;
+            ViewBag.Fecha = fecha;
+            ViewBag.SeBusco = seBusco;
+            return View(citas);
+        }
 
         // 
         // Sin restricción de rol: tanto el cliente como
@@ -30,6 +65,13 @@ namespace ProyectoClinicaWeb.Controllers
             }
 
             var datos = respuesta.Leer<FacturaConDetalle>();
+
+            // El detalle solo trae el id del servicio, así que se carga el
+            // catálogo para poder mostrar el nombre en la factura
+            var respServicios = await _servicioClinica.ListarServiciosAsync();
+            var servicios = respServicios.Leer<List<Servicio>>() ?? new();
+            ViewBag.NombresServicios = servicios.ToDictionary(s => s.IdServicio, s => s.Nombre);
+
             return View(datos);
         }
 
@@ -79,7 +121,10 @@ namespace ProyectoClinicaWeb.Controllers
     // Forma exacta en la que responde: { "factura": {...}, "detalles": [...] }
     public class FacturaConDetalle
     {
+        [JsonPropertyName("factura")]
         public Factura Factura { get; set; } = new();
+
+        [JsonPropertyName("detalles")]
         public List<DetalleFactura> Detalles { get; set; } = new();
     }
 }

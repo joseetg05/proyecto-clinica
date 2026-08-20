@@ -2,6 +2,7 @@
 @{
     ViewData["Pretitulo"] = "Facturación";
     ViewData["Title"] = "Factura de la cita #" + Model.Factura.IdCita;
+    var nombresServicios = ViewBag.NombresServicios as Dictionary<int, string> ?? new();
 }
 
 @section Acciones {
@@ -31,7 +32,11 @@
                         @foreach (var d in Model.Detalles)
                         {
                             <tr>
-                                <td>@d.IdServicio</td>
+                                <td>
+                                    @(nombresServicios.ContainsKey(d.IdServicio)
+                                        ? nombresServicios[d.IdServicio]
+                                        : "Servicio " + d.IdServicio)
+                                </td>
                                 <td>@d.Cantidad</td>
                                 <td class="text-nowrap">₡@d.PrecioUnitario.ToString("N2")</td>
                                 <td class="text-end text-nowrap">₡@d.SubtotalLinea.ToString("N2")</td>
