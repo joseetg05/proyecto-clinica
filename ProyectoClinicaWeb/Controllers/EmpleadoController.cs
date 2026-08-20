@@ -391,7 +391,7 @@ namespace ProyectoClinicaWeb.Controllers
         {
             if (!EsEmpleado()) return RedirectToAction("Login", "Account");
 
-            // 1. Determinar la fecha de referencia
+            // Determinar la fecha de referencia
             var fechaReferencia = DateTime.Today;
             if (!string.IsNullOrEmpty(fecha))
             {
@@ -402,22 +402,22 @@ namespace ProyectoClinicaWeb.Controllers
                 }
             }
 
-            // 2. Calcular el lunes de la semana actual y de la semana seleccionada
+            // Calcular el lunes de la semana actual y de la semana seleccionada
             var lunesSemanaActual = CalcularLunes(DateTime.Today);
             var lunesSemanaSeleccionada = CalcularLunes(fechaReferencia);
 
-            // 3. Calcular los límites de ±1 mes
+            //  Calcular los límites de ±1 mes
             var limiteInferior = lunesSemanaActual.AddMonths(-1);
             var limiteSuperior = lunesSemanaActual.AddMonths(1);
 
-            // 4. Validar que la semana seleccionada esté dentro del rango permitido
+            // Validar que la semana seleccionada esté dentro del rango permitido
             if (lunesSemanaSeleccionada < limiteInferior || lunesSemanaSeleccionada > limiteSuperior)
             {
                 TempData["MensajeError"] = "Solo se puede consultar hasta un mes atrás o un mes adelante de la semana actual.";
                 lunesSemanaSeleccionada = lunesSemanaActual; // Volver a la semana actual
             }
 
-            // 5. Consultar horarios para la semana seleccionada
+            // Consultar horarios para la semana seleccionada
             var respHorarios = await _servicioClinica.ListarHorariosAsync(codigo, null);
             var horariosSemana = (respHorarios.Leer<List<Horario>>() ?? new())
                 .Where(h => DateTime.TryParse(h.Fecha, out var f) &&
@@ -427,11 +427,11 @@ namespace ProyectoClinicaWeb.Controllers
                 .ThenBy(h => h.HoraInicio)
                 .ToList();
 
-            // 6. Consultar citas para el médico
+            // Consultar citas para el médico
             var respCitas = await _servicioClinica.ListarCitasAsync(new { codigo_medico = codigo });
             var citas = respCitas.Leer<List<Cita>>() ?? new();
 
-            // 7. Construir las filas con horarios y citas
+            // Construir las filas con horarios y citas
             var filas = new List<FilaHorarioSemanal>();
             foreach (var slot in horariosSemana)
             {
@@ -462,8 +462,14 @@ namespace ProyectoClinicaWeb.Controllers
             var semanaAnterior = lunesSemanaSeleccionada.AddDays(-7);
             var semanaSiguiente = lunesSemanaSeleccionada.AddDays(7);
 
-            // 9. Configurar ViewBag para la vista
+            //Obtener el nombre completo del médico para mostrarlo en pantalla
+            var respMedico = await _servicioClinica.ObtenerMedicoAsync(codigo);
+            var medico = respMedico.Leer<Medico>();
+            ViewBag.NombreMedico = medico?.NombreCompleto ?? codigo; // si falla, muestra el código como respaldo
+
+            // Configurar ViewBag para la vista
             ViewBag.CodigoMedico = codigo;
+            ViewBag.NombreMedico = medico?.NombreCompleto ?? codigo;
             ViewBag.Lunes = lunesSemanaSeleccionada;
             ViewBag.SemanaAnterior = semanaAnterior;
             ViewBag.SemanaSiguiente = semanaSiguiente;

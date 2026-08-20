@@ -32,6 +32,8 @@ namespace ProyectoClinicaWeb.Servicios
 
         public Task<RespuestaSocket> BuscarMedicosAsync(object filtros) =>
             _socket.EnviarAsync("buscar_medicos", filtros);
+        public Task<RespuestaSocket> ObtenerMedicoAsync(string codigo) =>
+            _socket.EnviarAsync("obtener_medico", new { codigo });
 
         public Task<RespuestaSocket> HorariosDisponiblesAsync(string codigoMedico, string? fecha) =>
             _socket.EnviarAsync("horarios_disponibles", new { codigo_medico = codigoMedico, fecha });
