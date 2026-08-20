@@ -14,6 +14,7 @@ namespace ProyectoClinicaWeb.Servicios
         Task<RespuestaSocket> ListarEspecialidadesAsync();  
         Task<RespuestaSocket> ListarMedicosAsync();
         Task<RespuestaSocket> BuscarMedicosAsync(object filtros);
+        Task<RespuestaSocket> ObtenerMedicoAsync(string codigo);
 
         // --- Horarios y citas ---
         Task<RespuestaSocket> HorariosDisponiblesAsync(string codigoMedico, string? fecha);
