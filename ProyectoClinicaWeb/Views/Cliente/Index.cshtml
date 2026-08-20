@@ -1,22 +1,46 @@
 @{
     ViewData["Pretitulo"] = "Panel de cliente";
-    ViewData["Title"] = "Bienvenido, " + ViewBag.Identificacion;
+    ViewData["Title"] = "Bienvenido, " + ViewBag.NombreMostrar;
     ViewData["Descripcion"] = "Desde aquí puede consultar médicos, agendar citas y ver su historial.";
 }
 
-<div class="mt-4">
-    <h2>Bienvenido, @ViewBag.Identificacion</h2>
-    <p class="text-muted">Desde aquí va a poder consultar médicos, agendar citas y ver su historial.</p>
+<div class="row row-cards">
+    <div class="col-md-4">
+        <div class="card card-link">
+            <div class="card-body">
+                <span class="avatar bg-primary-lt mb-3"><i class="ti ti-calendar-plus fs-2"></i></span>
+                <h3 class="card-title mb-1">Agendar una cita</h3>
+                <p class="text-secondary mb-3">Elija una especialidad y un horario disponible.</p>
+                <a asp-controller="Medico" asp-action="Index" class="btn btn-primary w-100">
+                    Ver médicos
+                </a>
+            </div>
+        </div>
+    </div>
 
-    <div class="mt-4">
-        <a asp-controller="Medico" asp-action="Index" class="btn btn-primary me-2">
-            Ver médicos y agendar cita
-        </a>
-        <a asp-controller="Cita" asp-action="Index" class="btn btn-outline-primary me-2">
-            Mis citas
-        </a>
-        <a asp-controller="Cliente" asp-action="EditarPerfil" class="btn btn-outline-primary">
-            Editar mis datos
-        </a>
+    <div class="col-md-4">
+        <div class="card card-link">
+            <div class="card-body">
+                <span class="avatar bg-green-lt mb-3"><i class="ti ti-calendar-check fs-2"></i></span>
+                <h3 class="card-title mb-1">Mis citas</h3>
+                <p class="text-secondary mb-3">Consulte, reprograme o cancele sus citas.</p>
+                <a asp-controller="Cita" asp-action="Index" class="btn btn-outline-primary w-100">
+                    Ver mis citas
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card card-link">
+            <div class="card-body">
+                <span class="avatar bg-azure-lt mb-3"><i class="ti ti-user-edit fs-2"></i></span>
+                <h3 class="card-title mb-1">Mis datos</h3>
+                <p class="text-secondary mb-3">Actualice su teléfono, correo y datos personales.</p>
+                <a asp-controller="Cliente" asp-action="EditarPerfil" class="btn btn-outline-primary w-100">
+                    Editar mis datos
+                </a>
+            </div>
+        </div>
     </div>
 </div>

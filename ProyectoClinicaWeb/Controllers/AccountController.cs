@@ -55,6 +55,21 @@ namespace ProyectoClinicaWeb.Controllers
             HttpContext.Session.SetString("Identificacion", modelo.Identificacion);
             HttpContext.Session.SetString("TipoUsuario", modelo.TipoUsuario);
 
+            // Para saludar por el nombre y no por la cédula: si es cliente se
+            // busca el paciente al que apunta la cuenta. Si no se encuentra,
+            // se sigue mostrando el usuario con el que entró.
+            var nombreMostrar = modelo.Identificacion;
+            if (modelo.TipoUsuario == "Cliente" && !string.IsNullOrEmpty(referencia))
+            {
+                var respPaciente = await _servicioClinica.ObtenerPacienteAsync(referencia);
+                var paciente = respPaciente.Leer<Paciente>();
+                if (paciente != null && !string.IsNullOrEmpty(paciente.NombreCompleto))
+                {
+                    nombreMostrar = paciente.NombreCompleto;
+                }
+            }
+            HttpContext.Session.SetString("NombreMostrar", nombreMostrar);
+
             return modelo.TipoUsuario == "Empleado"
                 ? RedirectToAction("Index", "Empleado")
                 : RedirectToAction("Index", "Cliente");
