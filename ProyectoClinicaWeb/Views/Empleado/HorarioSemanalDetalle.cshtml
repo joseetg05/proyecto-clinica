@@ -2,6 +2,7 @@
 @{
     var lunes = (DateTime)ViewBag.Lunes;
     var codigoMedico = ViewBag.CodigoMedico as string;
+    var nombreMedico = ViewBag.NombreMedico as string;
     var semanaAnterior = (DateTime)ViewBag.SemanaAnterior;
     var semanaSiguiente = (DateTime)ViewBag.SemanaSiguiente;
     var puedeRetroceder = (bool)ViewBag.PuedeRetroceder;
@@ -13,7 +14,7 @@
 
     ViewData["Pretitulo"] = "Horarios";
     ViewData["Title"] = "Agenda del médico " + codigoMedico;
-    ViewData["Descripcion"] = "Semana del " + lunes.ToString("dd/MM/yyyy") + " al " + lunes.AddDays(6).ToString("dd/MM/yyyy");
+    ViewData["Descripcion"] = nombreMedico + " · Semana del " + lunes.ToString("dd/MM/yyyy") + " al " + lunes.AddDays(6).ToString("dd/MM/yyyy");
 }
 
 @section Acciones {

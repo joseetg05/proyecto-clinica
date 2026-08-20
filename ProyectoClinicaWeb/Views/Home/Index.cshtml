@@ -1,6 +1,8 @@
 @{
     ViewData["Title"] = "Clínica Salud y Bienestar";
     ViewData["Descripcion"] = "Sistema de gestión de citas médicas, horarios y facturación.";
+    var clinica = ViewBag.Clinica as ProyectoClinicaWeb.Models.Clinica;
+    var tipoUsuario = Context.Session.GetString("TipoUsuario");
 }
 
 <div class="row row-cards">
@@ -55,3 +57,87 @@
         </div>
     </div>
 </div>
+
+@* Información de la clínica (visible para todos) *@
+@if (clinica != null)
+{
+    <div class="mt-4">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h3 class="mb-0">
+                <i class="ti ti-info-circle me-2"></i>
+                Información de la clínica
+            </h3>
+
+            @if (tipoUsuario == "Empleado")
+            {
+                <a asp-controller="Empleado" asp-action="Clinica" class="btn btn-primary">
+                    <i class="ti ti-pencil me-1"></i>
+                    Editar datos
+                </a>
+            }
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="ti ti-building-hospital me-2"></i>
+                    @clinica.Nombre
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <ul class="list-unstyled mb-0">
+                            @if (!string.IsNullOrEmpty(clinica.Direccion))
+                            {
+                                <li class="mb-2">
+                                    <i class="ti ti-map-pin me-2 text-secondary"></i>
+                                    @clinica.Direccion
+                                </li>
+                            }
+                            @if (!string.IsNullOrEmpty(clinica.Telefono))
+                            {
+                                <li class="mb-2">
+                                    <i class="ti ti-phone me-2 text-secondary"></i>
+                                    @clinica.Telefono
+                                </li>
+                            }
+                            @if (!string.IsNullOrEmpty(clinica.Correo))
+                            {
+                                <li class="mb-2">
+                                    <i class="ti ti-mail me-2 text-secondary"></i>
+                                    @clinica.Correo
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <ul class="list-unstyled mb-0">
+                            @if (!string.IsNullOrEmpty(clinica.HoraApertura) && !string.IsNullOrEmpty(clinica.HoraCierre))
+                            {
+                                <li class="mb-2">
+                                    <i class="ti ti-clock me-2 text-secondary"></i>
+                                    @clinica.HoraApertura - @clinica.HoraCierre
+                                </li>
+                            }
+                            @if (clinica.DiasLaborales != null && clinica.DiasLaborales.Any())
+                            {
+                                <li class="mb-2">
+                                    <i class="ti ti-calendar me-2 text-secondary"></i>
+                                    @string.Join(", ", clinica.DiasLaborales)
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info mt-4">
+        <i class="ti ti-info-circle me-2"></i>
+        La información de la clínica aún no está disponible.
+    </div>
+}
