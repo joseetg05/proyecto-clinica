@@ -1,2 +1,2 @@
  Ejecutar primero el servidor:
- servidorAPI.py  -ProyectoClinicaWeb
+ servidorAPI.py  ->  ProyectoClinicaWeb
