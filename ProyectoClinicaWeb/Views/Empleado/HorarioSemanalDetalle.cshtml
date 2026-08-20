@@ -1,96 +1,128 @@
-@model List<ProyectoClinicaWeb.Models.FilaHorarioSemanal>
+﻿@model List<ProyectoClinicaWeb.Models.FilaHorarioSemanal>
+
 @{
-    ViewData["Pretitulo"] = "Horarios";
-    ViewData["Title"] = "Horario semanal del médico " + ViewBag.CodigoMedico;
+    ViewData["Title"] = "Horario semanal";
 
     var lunes = (DateTime)ViewBag.Lunes;
-    ViewData["Descripcion"] = "Semana del " + lunes.ToString("dd/MM/yyyy") + " al " + lunes.AddDays(6).ToString("dd/MM/yyyy");
+    var codigoMedico = ViewBag.CodigoMedico as string;
+    var semanaAnterior = (DateTime)ViewBag.SemanaAnterior;
+    var semanaSiguiente = (DateTime)ViewBag.SemanaSiguiente;
+    var puedeRetroceder = (bool)ViewBag.PuedeRetroceder;
+    var puedeAvanzar = (bool)ViewBag.PuedeAvanzar;
 }
 
-@section Acciones {
-    <div class="btn-list">
-        <a asp-action="HorarioSemanalDetalle" asp-route-codigo="@ViewBag.CodigoMedico"
-           asp-route-fecha="@lunes.AddDays(-7).ToString("yyyy-MM-dd")" class="btn btn-outline-secondary">
-            <i class="ti ti-chevron-left me-1"></i>
-            Semana anterior
-        </a>
-        <a asp-action="HorarioSemanalDetalle" asp-route-codigo="@ViewBag.CodigoMedico"
-           asp-route-fecha="@lunes.AddDays(7).ToString("yyyy-MM-dd")" class="btn btn-outline-secondary">
-            Semana siguiente
-            <i class="ti ti-chevron-right ms-1"></i>
-        </a>
-    </div>
-}
+<div class="container mt-4">
 
-<div class="card">
-    <div class="card-header">
-        <h3 class="card-title">@Model.Count espacio(s) en la semana</h3>
+    <h2>Horario semanal del médico</h2>
+
+    <p>
+        <strong>Médico:</strong> @codigoMedico
+    </p>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between">
+                @if (puedeRetroceder)
+                {
+                    <a asp-action="HorarioSemanalDetalle"
+                       asp-route-codigo="@codigoMedico"
+                       asp-route-fecha="@semanaAnterior.ToString("yyyy-MM-dd")"
+                       class="btn btn-outline-primary">
+                        ← Semana anterior
+                    </a>
+                }
+                else
+                {
+                    <button class="btn btn-outline-secondary" disabled>
+                        ← Semana anterior
+                    </button>
+                }
+
+                <div class="text-center">
+                    <h5 class="mb-1">
+                        Semana: @lunes.ToString("dd/MM/yyyy") - @lunes.AddDays(6).ToString("dd/MM/yyyy")
+                    </h5>
+                    @if (lunes.Date == DateTime.Today.AddDays(-(int)DateTime.Today.DayOfWeek + 1))
+                    {
+                        <span class="badge bg-info">Semana actual</span>
+                    }
+                </div>
+
+                @if (puedeAvanzar)
+                {
+                    <a asp-action="HorarioSemanalDetalle"
+                       asp-route-codigo="@codigoMedico"
+                       asp-route-fecha="@semanaSiguiente.ToString("yyyy-MM-dd")"
+                       class="btn btn-outline-primary">
+                        Semana siguiente →
+                    </a>
+                }
+                else
+                {
+                    <button class="btn btn-outline-secondary" disabled>
+                        Semana siguiente →
+                    </button>
+                }
+            </div>
+        </div>
     </div>
 
     @if (!Model.Any())
     {
-        <div class="empty">
-            <div class="empty-icon"><i class="ti ti-calendar-off fs-1"></i></div>
-            <p class="empty-title">Sin horarios en esta semana</p>
-            <p class="empty-subtitle text-secondary">
-                Genere horarios para este médico o consulte otra semana.
-            </p>
+        <div class="alert alert-info">
+            No hay horarios registrados para esta semana.
         </div>
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-vcenter card-table">
-                <thead>
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Hora inicio</th>
+                    <th>Hora fin</th>
+                    <th>Estado</th>
+                    <th>Paciente</th>
+                    <th>Teléfono</th>
+                    <th>Correo</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var fila in Model)
+                {
                     <tr>
-                        <th>Fecha</th>
-                        <th>Hora</th>
-                        <th>Estado</th>
-                        <th>Paciente</th>
-                        <th>Contacto</th>
+                        <td>@fila.Horario.Fecha</td>
+                        <td>@fila.Horario.HoraInicio</td>
+                        <td>@fila.Horario.HoraFin</td>
+
+                        @if (fila.Cita == null)
+                        {
+                            <td>
+                                <span class="badge bg-success">Disponible</span>
+                            </td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                        }
+                        else
+                        {
+                            <td>
+                                <span class="badge bg-danger">Asignada</span>
+                            </td>
+                            <td>@fila.NombrePaciente</td>
+                            <td>@fila.TelefonoPaciente</td>
+                            <td>@fila.CorreoPaciente</td>
+                        }
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach (var fila in Model)
-                    {
-                        <tr>
-                            <td>@fila.Horario.Fecha</td>
-                            <td class="text-nowrap">@fila.Horario.HoraInicio — @fila.Horario.HoraFin</td>
-                            <td>
-                                @if (fila.Cita != null)
-                                {
-                                    <span class="badge bg-orange-lt">Ocupado</span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-green-lt">Libre</span>
-                                }
-                            </td>
-                            <td>
-                                @if (fila.Cita != null)
-                                {
-                                    <strong>@fila.NombrePaciente</strong>
-                                }
-                                else
-                                {
-                                    <span class="text-secondary">—</span>
-                                }
-                            </td>
-                            <td class="text-secondary">
-                                @if (fila.Cita != null)
-                                {
-                                    <div>@fila.TelefonoPaciente</div>
-                                    <div class="small">@fila.CorreoPaciente</div>
-                                }
-                                else
-                                {
-                                    <span>—</span>
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+                }
+            </tbody>
+        </table>
     }
+
+    <div class="mt-3">
+        <a asp-action="HorarioSemanal" class="btn btn-secondary">
+            Volver a buscar
+        </a>
+    </div>
+
 </div>

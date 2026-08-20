@@ -2,25 +2,21 @@
 
 namespace ProyectoClinicaWeb.Models
 {
-    // Representa la colección "horarios" en Mongo
-    // Cada uno es un campo de 30 minutos de disponibilidad de un médico.
     public class Horario
     {
-
-        [JsonPropertyName("idHorario")]
+        [JsonPropertyName("id_horario")]
         public int IdHorario { get; set; }
 
-        [JsonPropertyName("codigoMedico")]
+        [JsonPropertyName("codigo_medico")]
         public string CodigoMedico { get; set; } = string.Empty;
 
-        // Se maneja como string ("YYYY-MM-DD") para que coincida exactament
         [JsonPropertyName("fecha")]
         public string Fecha { get; set; } = string.Empty;
 
-        [JsonPropertyName("horaInicio")]
+        [JsonPropertyName("hora_inicio")]
         public string HoraInicio { get; set; } = string.Empty;
 
-        [JsonPropertyName("horaFin")]
+        [JsonPropertyName("hora_fin")]
         public string HoraFin { get; set; } = string.Empty;
 
         [JsonPropertyName("disponible")]

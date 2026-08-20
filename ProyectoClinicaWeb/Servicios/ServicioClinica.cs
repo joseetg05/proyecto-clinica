@@ -106,9 +106,12 @@ namespace ProyectoClinicaWeb.Servicios
             _socket.EnviarAsync("marcar_no_disponible", new { codigo_medico = codigoMedico, fecha, hora_inicio = horaInicio });
 
         public Task<RespuestaSocket> ListarHorariosAsync(string codigoMedico, string? fecha) =>
-        _socket.EnviarAsync("listar_horarios", new { codigo_medico = codigoMedico, fecha });
+            _socket.EnviarAsync("listar_horarios", new { codigo_medico = codigoMedico, fecha });
 
         public Task<RespuestaSocket> ObtenerPacienteAsync(string identificacion) =>
             _socket.EnviarAsync("obtener_paciente", new { identificacion });
+
+        public Task<RespuestaSocket> ModificarPacienteAsync(string identificacion, object cambios) =>
+            _socket.EnviarAsync("modificar_paciente", new { identificacion, cambios });
     }
 }

@@ -1,0 +1,62 @@
+﻿@model ProyectoClinicaWeb.Models.EditarPerfilView
+@{
+    ViewData["Title"] = "Editar perfil";
+}
+
+<h2 class="mt-4">Editar mis datos</h2>
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<form asp-action="EditarPerfil" method="post" style="max-width: 500px">
+    <div class="mb-3">
+        <label class="form-label">Identificación</label>
+        <input value="@Model.Identificacion" class="form-control" disabled />
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Nombre" class="form-label"></label>
+            <input asp-for="Nombre" class="form-control" />
+            <span asp-validation-for="Nombre" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="Nacionalidad" class="form-label"></label>
+            <input asp-for="Nacionalidad" class="form-control" />
+            <span asp-validation-for="Nacionalidad" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Apellido1" class="form-label"></label>
+            <input asp-for="Apellido1" class="form-control" />
+            <span asp-validation-for="Apellido1" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="Apellido2" class="form-label"></label>
+            <input asp-for="Apellido2" class="form-control" />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Telefono" class="form-label"></label>
+            <input asp-for="Telefono" class="form-control" />
+            <span asp-validation-for="Telefono" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="Correo" class="form-label"></label>
+            <input asp-for="Correo" class="form-control" />
+            <span asp-validation-for="Correo" class="text-danger"></span>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Guardar cambios</button>
+    <a asp-action="Index" class="btn btn-link">Cancelar</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,50 +1,26 @@
-@model List<ProyectoClinicaWeb.Models.Medico>
+﻿@model List<ProyectoClinicaWeb.Models.Medico>
 @{
-    ViewData["Pretitulo"] = "Horarios";
-    ViewData["Title"] = "Elija un médico";
+    ViewData["Title"] = "Resultados";
 }
 
-@section Acciones {
-    <a asp-action="HorarioSemanal" class="btn btn-outline-secondary">
-        <i class="ti ti-arrow-left me-1"></i>
-        Nueva búsqueda
-    </a>
-}
+<h2 class="mt-4">Elija un médico</h2>
 
 @if (!Model.Any())
 {
-    <div class="card">
-        <div class="empty">
-            <div class="empty-icon"><i class="ti ti-search-off fs-1"></i></div>
-            <p class="empty-title">Sin resultados</p>
-            <p class="empty-subtitle text-secondary">
-                No se encontraron médicos con esos criterios de búsqueda.
-            </p>
-        </div>
-    </div>
+    <p class="text-muted">No se encontraron médicos con esos criterios.</p>
 }
-else
-{
-    <div class="row row-cards">
-        @foreach (var m in Model)
-        {
-            <div class="col-md-6 col-lg-4">
-                <div class="card card-link">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center mb-3">
-                            <span class="avatar bg-azure-lt me-3"><i class="ti ti-stethoscope fs-2"></i></span>
-                            <div>
-                                <h3 class="card-title mb-0">@m.NombreCompleto</h3>
-                                <span class="badge bg-blue-lt mt-1">@m.Codigo</span>
-                            </div>
-                        </div>
-                        <a asp-action="HorarioSemanalDetalle" asp-route-codigo="@m.Codigo" class="btn btn-primary w-100">
-                            <i class="ti ti-calendar-week me-1"></i>
-                            Ver horario semanal
-                        </a>
-                    </div>
-                </div>
+
+<div class="list-group">
+    @foreach (var m in Model)
+    {
+        <a asp-action="HorarioSemanalDetalle" asp-route-codigo="@m.Codigo" class="list-group-item list-group-item-action">
+            <div>
+                <strong>@m.NombreCompleto</strong>
+                <span class="text-muted">— @m.Codigo</span>
             </div>
-        }
-    </div>
-}
+            <small class="text-muted">
+                Especialidades: @m.EspecialidadesNombres
+            </small>
+        </a>
+    }
+</div>

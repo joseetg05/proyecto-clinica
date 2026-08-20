@@ -2,19 +2,18 @@
 
 namespace ProyectoClinicaWeb.Models
 {
-    //Representa una fila de la tabla "citas" en sqlserver
     public class Cita
     {
-        [JsonPropertyName("idCita")]
+        [JsonPropertyName("id_cita")]
         public int? IdCita { get; set; }
 
-        [JsonPropertyName("identificacionPaciente")]
+        [JsonPropertyName("identificacion_paciente")]
         public string IdentificacionPaciente { get; set; } = string.Empty;
 
-        [JsonPropertyName("codigoMedico")]
+        [JsonPropertyName("codigo_medico")]
         public string CodigoMedico { get; set; } = string.Empty;
 
-        [JsonPropertyName("idHorario")]
+        [JsonPropertyName("id_horario")]
         public int IdHorario { get; set; }
 
         [JsonPropertyName("fecha")]
@@ -23,9 +22,8 @@ namespace ProyectoClinicaWeb.Models
         [JsonPropertyName("hora")]
         public string Hora { get; set; } = string.Empty;
 
-        // "Reservada", "Cancelada" o "Completada"
+        //Reservada, Confirmada, Cancelada o cancelada
         [JsonPropertyName("estado")]
         public string Estado { get; set; } = "Reservada";
-    
     }
 }

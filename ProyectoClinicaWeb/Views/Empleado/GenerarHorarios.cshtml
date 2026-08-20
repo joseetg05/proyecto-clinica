@@ -28,25 +28,31 @@
                         </div>
                     </div>
 
-                    <div class="row">
-                        <div class="col-6 mb-3">
-                            <label asp-for="HoraInicio" class="form-label">Hora de inicio</label>
-                            <input asp-for="HoraInicio" type="time" class="form-control" />
-                        </div>
-                        <div class="col-6 mb-3">
-                            <label asp-for="HoraFin" class="form-label">Hora de fin</label>
-                            <input asp-for="HoraFin" type="time" class="form-control" />
-                        </div>
-                    </div>
-
-                    <div class="form-footer">
-                        <button type="submit" class="btn btn-primary w-100">
-                            <i class="ti ti-clock-plus me-1"></i>
-                            Generar
-                        </button>
-                    </div>
-                </form>
-            </div>
+<form asp-action="GenerarHorarios" method="post" style="max-width: 480px">
+    <div class="mb-3">
+        <label class="form-label">Médico</label>
+        <select asp-for="CodigoMedico" class="form-select">
+            <option value="">Seleccione un médico...</option>
+            @foreach (var m in (List<ProyectoClinicaWeb.Models.Medico>)ViewBag.Medicos)
+            {
+                <option value="@m.Codigo">
+                    @m.NombreCompleto - @m.EspecialidadesNombres
+                </option>
+            }
+        </select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Fecha" class="form-label"></label>
+        <input asp-for="Fecha" type="date" class="form-control" />
+    </div>
+    <div class="row">
+        <div class="col-6 mb-3">
+            <label asp-for="HoraInicio" class="form-label"></label>
+            <input asp-for="HoraInicio" type="time" class="form-control" />
+        </div>
+        <div class="col-6 mb-3">
+            <label asp-for="HoraFin" class="form-label"></label>
+            <input asp-for="HoraFin" type="time" class="form-control" />
         </div>
     </div>
 </div>
