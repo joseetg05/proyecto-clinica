@@ -45,6 +45,7 @@ namespace ProyectoClinicaWeb.Controllers
 
         // GET: /Empleado/EditarCliente -> formulario para editar datos del cliente
         [HttpGet]
+        [HttpGet]
         public async Task<IActionResult> EditarCliente(string identificacion)
         {
             if (!EsEmpleado()) return RedirectToAction("Login", "Account");
@@ -73,8 +74,8 @@ namespace ProyectoClinicaWeb.Controllers
                 nombre = modelo.Nombre,
                 apellido1 = modelo.Apellido1,
                 apellido2 = modelo.Apellido2,
-                telefono_personal = modelo.Telefono,
-                correo_personal = modelo.Correo,
+                telefono = modelo.Telefono,
+                correo = modelo.Correo,
                 nacionalidad = modelo.Nacionalidad
             };
 
@@ -443,6 +444,9 @@ namespace ProyectoClinicaWeb.Controllers
             ViewBag.Especialidades =
                 respuesta.Leer<List<Especialidad>>() ?? new List<Especialidad>();
 
+            var respMedicos = await _servicioClinica.ListarMedicosAsync();
+            ViewBag.Medicos = respMedicos.Leer<List<Medico>>() ?? new List<Medico>();
+
             return View(new BuscarMedicoViewModel());
         }
 
@@ -518,12 +522,6 @@ namespace ProyectoClinicaWeb.Controllers
 
             // Si hay un solo médico, ir directamente a su horario
             if (medicos.Count == 1)
-            {
-                return RedirectToAction(
-                    "HorarioSemanalDetalle",
-                    new { codigo = medicos[0].Codigo }
-                );
-            }
             {
                 return RedirectToAction(
                     "HorarioSemanalDetalle",

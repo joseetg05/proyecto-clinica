@@ -40,11 +40,12 @@ namespace ProyectoClinicaWeb.Controllers
             return View(medicos);
         }
 
-        // disponibilidad de citas de ese médico
+        // Disponibilidad del médico, una semana a la vez
         [HttpGet]
         public async Task<IActionResult> Horarios(string codigo, string? fecha)
         {
-            var respuesta = await _servicioClinica.HorariosDisponiblesAsync(codigo, fecha);
+            // Se piden todos los espacios libres y después se recorta la semana
+            var respuesta = await _servicioClinica.HorariosDisponiblesAsync(codigo, null);
 
             if (!respuesta.FueExitoso)
             {
@@ -53,9 +54,35 @@ namespace ProyectoClinicaWeb.Controllers
             }
 
             var horarios = respuesta.Leer<List<Horario>>() ?? new();
+
+            // Fecha de referencia: la que venga por parámetro o hoy
+            var fechaReferencia = DateTime.Today;
+            if (!string.IsNullOrEmpty(fecha) && DateTime.TryParse(fecha, out var parseada))
+            {
+                fechaReferencia = parseada;
+            }
+
+            // Lunes de la semana que contiene esa fecha
+            var lunes = fechaReferencia.AddDays(-(((int)fechaReferencia.DayOfWeek + 6) % 7));
+            var domingo = lunes.AddDays(6);
+
+            var deLaSemana = horarios
+                .Where(h => DateTime.TryParse(h.Fecha, out var f) && f >= lunes && f <= domingo)
+                .OrderBy(h => h.Fecha).ThenBy(h => h.HoraInicio)
+                .ToList();
+
+            // No se ofrecen semanas pasadas ni más allá del mes de anticipación
+            var lunesDeHoy = DateTime.Today.AddDays(-(((int)DateTime.Today.DayOfWeek + 6) % 7));
+            ViewBag.PuedeRetroceder = lunes > lunesDeHoy;
+            ViewBag.PuedeAvanzar = lunes.AddDays(7) <= DateTime.Today.AddDays(30);
+
             ViewBag.CodigoMedico = codigo;
-            ViewBag.Fecha = fecha;
-            return View(horarios);
+            ViewBag.Lunes = lunes;
+            ViewBag.SemanaAnterior = lunes.AddDays(-7);
+            ViewBag.SemanaSiguiente = lunes.AddDays(7);
+            ViewBag.TotalLibres = horarios.Count;
+
+            return View(deLaSemana);
         }
     }
 }

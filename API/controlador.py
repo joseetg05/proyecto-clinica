@@ -605,9 +605,15 @@ def _registrar_clinica(datos):
 
 
 def _modificar_clinica(datos):
-    """Modifica los datos generales de la clínica"""
+    """Modifica los datos generales de la clínica.
+    Si todavía no hay datos registrados, los registra por primera vez."""
     servicios = _Servicios()
-    return _resultado(servicios.clinica.modificar(datos.get("cambios", datos)))
+    cambios = datos.get("cambios", datos)
+
+    if servicios.clinica.obtener() is None:
+        return _resultado(servicios.clinica.registrar(cambios))
+
+    return _resultado(servicios.clinica.modificar(cambios))
 
 
 def _eliminar_clinica(datos):
