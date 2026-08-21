@@ -82,7 +82,11 @@ Que se puede mostrar con estos datos
   - Agendas semanales con citas asignadas y espacios libres, con los datos
     del paciente en cada cita.
   - Citas en los tres estados y facturas pagadas y pendientes.
-  - 15 citas completadas SIN factura: sirven para cobrar en vivo.
+  - Solo se pueden cobrar las citas del dia de hoy: el juego de datos deja 14
+    citas con la fecha actual, 4 ya cobradas y 10 sin cobrar, para hacerlo en
+    vivo. En las citas de otros dias el boton Cobrar aparece desactivado.
+  - Una cita ya cobrada no se puede volver a cobrar, y una sin cobrar no deja
+    abrir la factura: el boton que no aplica queda desactivado.
   - Hay citas para el dia siguiente: al intentar cancelarlas el sistema avisa
     que faltan menos de 2 dias de anticipacion.
   - Navegacion de la agenda hacia semanas anteriores y siguientes.

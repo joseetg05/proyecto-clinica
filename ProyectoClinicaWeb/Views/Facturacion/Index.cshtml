@@ -96,6 +96,10 @@
                                         var yaFacturada = cita.IdCita.HasValue
                                             && citasFacturadas.Contains(cita.IdCita.Value);
 
+                                        // Una cita solo se cobra el día en que se atiende
+                                        var esDeHoy = DateTime.TryParse(cita.Fecha, out var fechaCita)
+                                            && fechaCita.Date == DateTime.Today;
+
                                         <div class="btn-list flex-nowrap">
                                             @* Una cita ya cobrada no se puede volver a cobrar *@
                                             @if (yaFacturada)
@@ -111,6 +115,21 @@
                                                     <i class="ti ti-file-invoice me-1"></i>
                                                     Ver factura
                                                 </a>
+                                            }
+                                            else if (!esDeHoy)
+                                            {
+                                                <span class="btn btn-sm btn-primary disabled"
+                                                      aria-disabled="true"
+                                                      title="Solo se cobran las citas del día de hoy">
+                                                    <i class="ti ti-cash me-1"></i>
+                                                    Cobrar
+                                                </span>
+                                                <span class="btn btn-sm btn-outline-secondary disabled"
+                                                      aria-disabled="true"
+                                                      title="Esta cita todavía no se ha cobrado">
+                                                    <i class="ti ti-file-invoice me-1"></i>
+                                                    Ver factura
+                                                </span>
                                             }
                                             else
                                             {

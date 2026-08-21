@@ -16,6 +16,36 @@ namespace ProyectoClinicaWeb.Controllers
 
         private bool EsEmpleado() => HttpContext.Session.GetString("TipoUsuario") == "Empleado";
 
+        // Una cita solo se cobra el día en que se atiende
+        private async Task<(bool puede, string motivo)> SePuedeCobrarAsync(int idCita)
+        {
+            var respuesta = await _servicioClinica.ObtenerCitaAsync(idCita);
+            var cita = respuesta.Leer<Cita>();
+
+            if (cita is null)
+            {
+                return (false, "No se encontró la cita indicada.");
+            }
+
+            if (cita.Estado == "Cancelada")
+            {
+                return (false, "No se puede cobrar una cita cancelada.");
+            }
+
+            if (!DateTime.TryParse(cita.Fecha, out var fechaCita))
+            {
+                return (false, "La fecha de la cita no es válida.");
+            }
+
+            if (fechaCita.Date != DateTime.Today)
+            {
+                return (false, $"Solo se pueden cobrar las citas del día de hoy. " +
+                               $"Esta cita es del {fechaCita:dd/MM/yyyy}.");
+            }
+
+            return (true, "");
+        }
+
         // Facturacion -> el empleado busca la cita que va a cobrar
         [HttpGet]
         public async Task<IActionResult> Index(string? identificacion, string? fecha)
@@ -107,6 +137,13 @@ namespace ProyectoClinicaWeb.Controllers
         {
             if (!EsEmpleado()) return RedirectToAction("Login", "Account");
 
+            var (puede, motivo) = await SePuedeCobrarAsync(idCita);
+            if (!puede)
+            {
+                TempData["MensajeError"] = motivo;
+                return RedirectToAction("Index");
+            }
+
             // Solo los activos: un servicio descontinuado no se debe poder cobrar
             var respuesta = await _servicioClinica.ListarServiciosAsync(soloActivos: true);
             var servicios = respuesta.Leer<List<Servicio>>() ?? new();
@@ -121,6 +158,13 @@ namespace ProyectoClinicaWeb.Controllers
         public async Task<IActionResult> GenerarFactura(int idCita, List<LineaServicio> lineas)
         {
             if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
+            var (puede, motivo) = await SePuedeCobrarAsync(idCita);
+            if (!puede)
+            {
+                TempData["MensajeError"] = motivo;
+                return RedirectToAction("Index");
+            }
 
             var lineasSocket = lineas
                 .Where(l => l.Cantidad > 0)

@@ -19,6 +19,7 @@ namespace ProyectoClinicaWeb.Servicios
         // --- Horarios y citas ---
         Task<RespuestaSocket> HorariosDisponiblesAsync(string codigoMedico, string? fecha);
         Task<RespuestaSocket> ListarCitasAsync(object filtros);
+        Task<RespuestaSocket> ObtenerCitaAsync(int idCita);
         Task<RespuestaSocket> ReservarCitaAsync(object datosCita);
         Task<RespuestaSocket> CancelarCitaAsync(int idCita);
         Task<RespuestaSocket> ReprogramarCitaAsync(int idCita, int idHorario);

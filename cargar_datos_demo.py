@@ -309,10 +309,12 @@ def cargar_citas(horarios: list, pacientes: list) -> list:
     manana_texto = (HOY + timedelta(days=1)).strftime("%Y-%m-%d")
 
     pasados = [h for h in horarios if h.fecha < hoy_texto]
+    de_hoy = [h for h in horarios if h.fecha == hoy_texto]
     de_manana = [h for h in horarios if h.fecha == manana_texto]
     futuros = [h for h in horarios if h.fecha > manana_texto]
 
     random.shuffle(pasados)
+    random.shuffle(de_hoy)
     random.shuffle(de_manana)
     random.shuffle(futuros)
 
@@ -325,6 +327,11 @@ def cargar_citas(horarios: list, pacientes: list) -> list:
     # 160 citas reservadas a futuro (se pueden reprogramar y cancelar)
     for i, slot in enumerate(futuros[:160]):
         planeadas.append((activos[(i + 7) % len(activos)], slot, "Reservada"))
+
+    # 14 citas de HOY, atendidas: son las unicas que se pueden cobrar, porque el
+    # sistema solo permite facturar las citas del dia
+    for i, slot in enumerate(de_hoy[:14]):
+        planeadas.append((activos[(i + 5) % len(activos)], slot, "Completada"))
 
     # 10 citas para mañana: NO se pueden cancelar (regla de los 2 días)
     for i, slot in enumerate(de_manana[:10]):
@@ -353,12 +360,20 @@ def cargar_facturas(citas: list, servicios: list) -> list:
     Quedan pagadas unas, pendientes otras, y cinco citas completadas se dejan
     SIN factura para poder cobrarlas en vivo durante la presentación.
     """
-    completadas = [c for c in citas if c.estado == "Completada"]
     activos = [s for s in servicios if s.activo]
+    hoy_texto = HOY.strftime("%Y-%m-%d")
+
+    # Las citas de hoy son las que se van a cobrar en la demostración, así que
+    # la mayoría queda sin factura. Las de días anteriores sí se facturan.
+    completadas = [c for c in citas if c.estado == "Completada" and c.fecha != hoy_texto]
+    de_hoy = [c for c in citas if c.estado == "Completada" and c.fecha == hoy_texto]
+
+    # De las de hoy se facturan solo las cuatro primeras: así se ve el estado
+    # "ya cobrada" y quedan diez para cobrar en vivo
+    completadas = completadas + de_hoy[:4]
 
     facturas = []
-    # Las últimas quince quedan sin facturar
-    for i, cita in enumerate(completadas[:-15]):
+    for i, cita in enumerate(completadas):
         # Entre uno y tres servicios por factura
         elegidos = random.sample(activos, random.randint(1, 3))
         lineas = [(s, random.randint(1, 2)) for s in elegidos]
@@ -440,8 +455,11 @@ def main():
     print(f"  facturas: {len(facturas)} ({pagadas} pagadas, "
           f"{len(facturas) - pagadas} pendientes)")
     print(f"  cobrado: {total_facturado:,.2f} colones")
-    print(f"  citas completadas SIN factura (para cobrar en vivo): "
-          f"{completadas - len(facturas)}")
+    hoy_texto = HOY.strftime("%Y-%m-%d")
+    cobrables = [c for c in citas
+                 if c.fecha == hoy_texto and c.estado != "Cancelada"]
+    print(f"  citas de HOY: {len(cobrables)} "
+          f"({completadas - len(facturas)} sin factura, para cobrar en vivo)")
 
     print("\nListo. Todas las cuentas usan la contraseña:", CONTRASENA_DEMO)
     print("\n  Empleados:  admin | admin2 | recepcion | recepcion2 | recepcion3")
