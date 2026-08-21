@@ -377,6 +377,119 @@ namespace ProyectoClinicaWeb.Controllers
             return RedirectToAction("Especialidades");
         }
 
+        // ------------------------------------------------------------------
+        // Mantenimiento del catálogo de servicios que se cobran en las citas
+        // ------------------------------------------------------------------
+
+        // GET: /Empleado/Servicios
+        [HttpGet]
+        public async Task<IActionResult> Servicios(bool incluirInactivos = false)
+        {
+            if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
+            var respuesta = await _servicioClinica.ListarServiciosAsync();
+            var servicios = respuesta.Leer<List<Servicio>>() ?? new();
+
+            // El socket devuelve todos, así que acá se dejan fuera los
+            // inactivos cuando no se piden
+            if (!incluirInactivos)
+            {
+                servicios = servicios.Where(s => s.Activo).ToList();
+            }
+
+            ViewBag.IncluirInactivos = incluirInactivos;
+            return View(servicios.OrderBy(s => s.Nombre).ToList());
+        }
+
+        // POST: /Empleado/RegistrarServicio
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RegistrarServicio(string nombre, decimal precio, string? descripcion)
+        {
+            if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
+            var datosServicio = new
+            {
+                nombre,
+                precio,
+                descripcion = descripcion ?? string.Empty
+            };
+
+            var respuesta = await _servicioClinica.RegistrarServicioAsync(datosServicio);
+            TempData[respuesta.FueExitoso ? "MensajeExito" : "MensajeError"] = respuesta.Mensaje;
+            return RedirectToAction("Servicios");
+        }
+
+        // GET: /Empleado/EditarServicio -> formulario con los datos del servicio
+        [HttpGet]
+        public async Task<IActionResult> EditarServicio(int idServicio)
+        {
+            if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
+            var respuesta = await _servicioClinica.ListarServiciosAsync();
+            var servicios = respuesta.Leer<List<Servicio>>() ?? new();
+            var servicio = servicios.FirstOrDefault(s => s.IdServicio == idServicio);
+
+            if (servicio == null)
+            {
+                TempData["MensajeError"] = "No se encontró el servicio indicado.";
+                return RedirectToAction("Servicios");
+            }
+
+            return View(servicio);
+        }
+
+        // POST: /Empleado/EditarServicio -> guardar cambios
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditarServicio(int idServicio, string nombre,
+                                                        decimal precio, string? descripcion)
+        {
+            if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
+            var cambios = new
+            {
+                nombre,
+                precio,
+                descripcion = descripcion ?? string.Empty
+            };
+
+            var respuesta = await _servicioClinica.ModificarServicioAsync(idServicio, cambios);
+
+            if (!respuesta.FueExitoso)
+            {
+                TempData["MensajeError"] = respuesta.Mensaje;
+                return RedirectToAction("EditarServicio", new { idServicio });
+            }
+
+            TempData["MensajeExito"] = respuesta.Mensaje;
+            return RedirectToAction("Servicios");
+        }
+
+        // POST: /Empleado/DesactivarServicio
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DesactivarServicio(int idServicio)
+        {
+            if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
+            var respuesta = await _servicioClinica.EliminarServicioAsync(idServicio);
+            TempData[respuesta.FueExitoso ? "MensajeExito" : "MensajeError"] = respuesta.Mensaje;
+            return RedirectToAction("Servicios", new { incluirInactivos = true });
+        }
+
+        // POST: /Empleado/ReactivarServicio
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ReactivarServicio(int idServicio)
+        {
+            if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
+            var respuesta = await _servicioClinica.ReactivarServicioAsync(idServicio);
+            TempData[respuesta.FueExitoso ? "MensajeExito" : "MensajeError"] = respuesta.Mensaje;
+            return RedirectToAction("Servicios", new { incluirInactivos = true });
+        }
+
         // GenerarHorarios
         [HttpGet]
         public async Task<IActionResult> GenerarHorarios()

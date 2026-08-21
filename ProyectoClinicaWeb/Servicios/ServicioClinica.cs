@@ -50,8 +50,20 @@ namespace ProyectoClinicaWeb.Servicios
         public Task<RespuestaSocket> ReprogramarCitaAsync(int idCita, int idHorario) =>
             _socket.EnviarAsync("reprogramar_cita", new { id_cita = idCita, id_horario = idHorario });
 
-        public Task<RespuestaSocket> ListarServiciosAsync() =>
-            _socket.EnviarAsync("listar_servicios");
+        public Task<RespuestaSocket> ListarServiciosAsync(bool soloActivos = false) =>
+            _socket.EnviarAsync("listar_servicios", new { solo_activos = soloActivos });
+
+        public Task<RespuestaSocket> RegistrarServicioAsync(object datosServicio) =>
+            _socket.EnviarAsync("registrar_servicio", datosServicio);
+
+        public Task<RespuestaSocket> ModificarServicioAsync(int idServicio, object cambios) =>
+            _socket.EnviarAsync("modificar_servicio", new { id_servicio = idServicio, cambios });
+
+        public Task<RespuestaSocket> EliminarServicioAsync(int idServicio) =>
+            _socket.EnviarAsync("eliminar_servicio", new { id_servicio = idServicio });
+
+        public Task<RespuestaSocket> ReactivarServicioAsync(int idServicio) =>
+            _socket.EnviarAsync("reactivar_servicio", new { id_servicio = idServicio });
 
         public Task<RespuestaSocket> GenerarFacturaAsync(int idCita, object lineas) =>
             _socket.EnviarAsync("generar_factura", new { id_cita = idCita, lineas });

@@ -81,7 +81,8 @@ namespace ProyectoClinicaWeb.Controllers
         {
             if (!EsEmpleado()) return RedirectToAction("Login", "Account");
 
-            var respuesta = await _servicioClinica.ListarServiciosAsync();
+            // Solo los activos: un servicio descontinuado no se debe poder cobrar
+            var respuesta = await _servicioClinica.ListarServiciosAsync(soloActivos: true);
             var servicios = respuesta.Leer<List<Servicio>>() ?? new();
 
             ViewBag.IdCita = idCita;
