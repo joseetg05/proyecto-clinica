@@ -82,7 +82,7 @@
                                                 Editar
                                             </a>
                                         }
-                                        else if (u.Rol == "Empleado" || u.Rol == "Medico")
+                                        else if (u.Rol != "Cliente")
                                         {
                                             <a asp-action="EditarEmpleado" asp-route-usuario="@u.NombreUsuario"
                                                class="btn btn-sm btn-outline-primary">
