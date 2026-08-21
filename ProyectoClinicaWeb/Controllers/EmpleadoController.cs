@@ -538,6 +538,21 @@ namespace ProyectoClinicaWeb.Controllers
         {
             if (!EsEmpleado()) return RedirectToAction("Login", "Account");
 
+            // No tiene sentido abrir espacios de atención en una fecha que ya pasó
+            if (!DateTime.TryParse(modelo.Fecha, out var fecha))
+            {
+                TempData["MensajeError"] = "La fecha indicada no es válida.";
+                return RedirectToAction("GenerarHorarios");
+            }
+
+            if (fecha.Date < DateTime.Today)
+            {
+                TempData["MensajeError"] =
+                    $"No se pueden generar horarios en una fecha pasada. " +
+                    $"El {fecha:dd/MM/yyyy} ya pasó.";
+                return RedirectToAction("GenerarHorarios");
+            }
+
             var respuesta = await _servicioClinica.GenerarHorariosAsync(
                 modelo.CodigoMedico, modelo.Fecha, modelo.HoraInicio, modelo.HoraFin);
 
