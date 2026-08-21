@@ -44,6 +44,26 @@ namespace ProyectoClinicaWeb.Controllers
                 }
             }
 
+            // Se averigua cuáles de esas citas ya tienen factura, para no dejar
+            // cobrar dos veces ni abrir una factura que no existe.
+            // Las consultas van en paralelo: el servidor de Python atiende cada
+            // petición en su propio hilo.
+            var consultas = citas
+                .Where(c => c.IdCita.HasValue)
+                .Select(async c => new
+                {
+                    IdCita = c.IdCita!.Value,
+                    TieneFactura = (await _servicioClinica.ObtenerFacturaAsync(c.IdCita.Value)).FueExitoso
+                })
+                .ToList();
+
+            var resultados = await Task.WhenAll(consultas);
+
+            ViewBag.CitasFacturadas = resultados
+                .Where(r => r.TieneFactura)
+                .Select(r => r.IdCita)
+                .ToHashSet();
+
             ViewBag.Identificacion = identificacion;
             ViewBag.Fecha = fecha;
             ViewBag.SeBusco = seBusco;
@@ -61,6 +81,12 @@ namespace ProyectoClinicaWeb.Controllers
             if (!respuesta.FueExitoso)
             {
                 TempData["MensajeError"] = respuesta.Mensaje;
+
+                // El empleado vuelve a la pantalla de cobro; el cliente, a sus citas
+                if (EsEmpleado())
+                {
+                    return RedirectToAction("Index");
+                }
                 return RedirectToAction("Index", "Cita");
             }
 
