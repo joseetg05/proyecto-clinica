@@ -408,6 +408,12 @@ namespace ProyectoClinicaWeb.Controllers
         {
             if (!EsEmpleado()) return RedirectToAction("Login", "Account");
 
+            if (precio < 0)
+            {
+                TempData["MensajeError"] = "El precio no puede ser negativo.";
+                return RedirectToAction("Servicios");
+            }
+
             var datosServicio = new
             {
                 nombre,
@@ -446,6 +452,12 @@ namespace ProyectoClinicaWeb.Controllers
                                                         decimal precio, string? descripcion)
         {
             if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
+            if (precio < 0)
+            {
+                TempData["MensajeError"] = "El precio no puede ser negativo.";
+                return RedirectToAction("EditarServicio", new { idServicio });
+            }
 
             var cambios = new
             {

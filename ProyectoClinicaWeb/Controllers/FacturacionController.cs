@@ -166,6 +166,14 @@ namespace ProyectoClinicaWeb.Controllers
                 return RedirectToAction("Index");
             }
 
+            // Antes las negativas se descartaban sin avisar: el empleado creía
+            // haberlas cobrado
+            if (lineas.Any(l => l.Cantidad < 0))
+            {
+                TempData["MensajeError"] = "Las cantidades no pueden ser negativas.";
+                return RedirectToAction("Cobrar", new { idCita });
+            }
+
             var lineasSocket = lineas
                 .Where(l => l.Cantidad > 0)
                 .Select(l => new { id_servicio = l.IdServicio, cantidad = l.Cantidad });
