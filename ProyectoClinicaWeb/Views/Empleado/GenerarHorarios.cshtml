@@ -1,45 +1,62 @@
-﻿@model ProyectoClinicaWeb.Models.GenerarHorariosViewModel
+@model ProyectoClinicaWeb.Models.GenerarHorariosViewModel
 @{
-    ViewData["Title"] = "Generar horarios";
+    ViewData["Pretitulo"] = "Horarios";
+    ViewData["Title"] = "Generar horarios de un médico";
+    ViewData["Descripcion"] = "Se crean los espacios de atención del día indicado, en bloques de 30 minutos.";
+
+    // El calendario no deja elegir días que ya pasaron
+    var hoy = DateTime.Today.ToString("yyyy-MM-dd");
+    var medicos = (List<ProyectoClinicaWeb.Models.Medico>)ViewBag.Medicos;
 }
 
-<h2 class="mt-4">Generar horarios de un médico</h2>
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <form asp-action="GenerarHorarios" method="post" class="card">
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Médico</label>
+                    <select asp-for="CodigoMedico" class="form-select" required>
+                        <option value="">Seleccione un médico...</option>
+                        @foreach (var m in medicos)
+                        {
+                            <option value="@m.Codigo">
+                                @m.NombreCompleto — @m.EspecialidadesNombres
+                            </option>
+                        }
+                    </select>
+                </div>
 
-@if (TempData["MensajeExito"] != null)
-{
-    <div class="alert alert-success">@TempData["MensajeExito"]</div>
-}
-@if (TempData["MensajeError"] != null)
-{
-    <div class="alert alert-danger">@TempData["MensajeError"]</div>
-}
+                <div class="mb-3">
+                    <label asp-for="Fecha" class="form-label">Fecha</label>
+                    <input asp-for="Fecha" type="date" class="form-control"
+                           min="@hoy" value="@hoy" required />
+                    <small class="form-hint">
+                        Solo se pueden abrir espacios de hoy en adelante.
+                    </small>
+                </div>
 
-<form asp-action="GenerarHorarios" method="post" style="max-width: 480px">
-    <div class="mb-3">
-        <label class="form-label">Médico</label>
-        <select asp-for="CodigoMedico" class="form-select">
-            <option value="">Seleccione un médico...</option>
-            @foreach (var m in (List<ProyectoClinicaWeb.Models.Medico>)ViewBag.Medicos)
-            {
-                <option value="@m.Codigo">
-                    @m.NombreCompleto - @m.EspecialidadesNombres
-                </option>
-            }
-        </select>
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label asp-for="HoraInicio" class="form-label">Hora de inicio</label>
+                        <input asp-for="HoraInicio" type="time" class="form-control" required />
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label asp-for="HoraFin" class="form-label">Hora de fin</label>
+                        <input asp-for="HoraFin" type="time" class="form-control" required />
+                    </div>
+                </div>
+                <small class="form-hint">
+                    El rango se parte en bloques de 30 minutos. La clínica atiende
+                    de 07:00 a 22:00, de lunes a sábado.
+                </small>
+            </div>
+
+            <div class="card-footer text-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="ti ti-clock-plus me-1"></i>
+                    Generar
+                </button>
+            </div>
+        </form>
     </div>
-    <div class="mb-3">
-        <label asp-for="Fecha" class="form-label"></label>
-        <input asp-for="Fecha" type="date" class="form-control" />
-    </div>
-    <div class="row">
-        <div class="col-6 mb-3">
-            <label asp-for="HoraInicio" class="form-label"></label>
-            <input asp-for="HoraInicio" type="time" class="form-control" />
-        </div>
-        <div class="col-6 mb-3">
-            <label asp-for="HoraFin" class="form-label"></label>
-            <input asp-for="HoraFin" type="time" class="form-control" />
-        </div>
-    </div>
-    <button type="submit" class="btn btn-primary">Generar</button>
-</form>
+</div>

@@ -16,6 +16,36 @@ namespace ProyectoClinicaWeb.Controllers
 
         private bool EsEmpleado() => HttpContext.Session.GetString("TipoUsuario") == "Empleado";
 
+        // Una cita solo se cobra el día en que se atiende
+        private async Task<(bool puede, string motivo)> SePuedeCobrarAsync(int idCita)
+        {
+            var respuesta = await _servicioClinica.ObtenerCitaAsync(idCita);
+            var cita = respuesta.Leer<Cita>();
+
+            if (cita is null)
+            {
+                return (false, "No se encontró la cita indicada.");
+            }
+
+            if (cita.Estado == "Cancelada")
+            {
+                return (false, "No se puede cobrar una cita cancelada.");
+            }
+
+            if (!DateTime.TryParse(cita.Fecha, out var fechaCita))
+            {
+                return (false, "La fecha de la cita no es válida.");
+            }
+
+            if (fechaCita.Date != DateTime.Today)
+            {
+                return (false, $"Solo se pueden cobrar las citas del día de hoy. " +
+                               $"Esta cita es del {fechaCita:dd/MM/yyyy}.");
+            }
+
+            return (true, "");
+        }
+
         // Facturacion -> el empleado busca la cita que va a cobrar
         [HttpGet]
         public async Task<IActionResult> Index(string? identificacion, string? fecha)
@@ -44,6 +74,26 @@ namespace ProyectoClinicaWeb.Controllers
                 }
             }
 
+            // Se averigua cuáles de esas citas ya tienen factura, para no dejar
+            // cobrar dos veces ni abrir una factura que no existe.
+            // Las consultas van en paralelo: el servidor de Python atiende cada
+            // petición en su propio hilo.
+            var consultas = citas
+                .Where(c => c.IdCita.HasValue)
+                .Select(async c => new
+                {
+                    IdCita = c.IdCita!.Value,
+                    TieneFactura = (await _servicioClinica.ObtenerFacturaAsync(c.IdCita.Value)).FueExitoso
+                })
+                .ToList();
+
+            var resultados = await Task.WhenAll(consultas);
+
+            ViewBag.CitasFacturadas = resultados
+                .Where(r => r.TieneFactura)
+                .Select(r => r.IdCita)
+                .ToHashSet();
+
             ViewBag.Identificacion = identificacion;
             ViewBag.Fecha = fecha;
             ViewBag.SeBusco = seBusco;
@@ -61,6 +111,12 @@ namespace ProyectoClinicaWeb.Controllers
             if (!respuesta.FueExitoso)
             {
                 TempData["MensajeError"] = respuesta.Mensaje;
+
+                // El empleado vuelve a la pantalla de cobro; el cliente, a sus citas
+                if (EsEmpleado())
+                {
+                    return RedirectToAction("Index");
+                }
                 return RedirectToAction("Index", "Cita");
             }
 
@@ -81,7 +137,15 @@ namespace ProyectoClinicaWeb.Controllers
         {
             if (!EsEmpleado()) return RedirectToAction("Login", "Account");
 
-            var respuesta = await _servicioClinica.ListarServiciosAsync();
+            var (puede, motivo) = await SePuedeCobrarAsync(idCita);
+            if (!puede)
+            {
+                TempData["MensajeError"] = motivo;
+                return RedirectToAction("Index");
+            }
+
+            // Solo los activos: un servicio descontinuado no se debe poder cobrar
+            var respuesta = await _servicioClinica.ListarServiciosAsync(soloActivos: true);
             var servicios = respuesta.Leer<List<Servicio>>() ?? new();
 
             ViewBag.IdCita = idCita;
@@ -94,6 +158,21 @@ namespace ProyectoClinicaWeb.Controllers
         public async Task<IActionResult> GenerarFactura(int idCita, List<LineaServicio> lineas)
         {
             if (!EsEmpleado()) return RedirectToAction("Login", "Account");
+
+            var (puede, motivo) = await SePuedeCobrarAsync(idCita);
+            if (!puede)
+            {
+                TempData["MensajeError"] = motivo;
+                return RedirectToAction("Index");
+            }
+
+            // Antes las negativas se descartaban sin avisar: el empleado creía
+            // haberlas cobrado
+            if (lineas.Any(l => l.Cantidad < 0))
+            {
+                TempData["MensajeError"] = "Las cantidades no pueden ser negativas.";
+                return RedirectToAction("Cobrar", new { idCita });
+            }
 
             var lineasSocket = lineas
                 .Where(l => l.Cantidad > 0)

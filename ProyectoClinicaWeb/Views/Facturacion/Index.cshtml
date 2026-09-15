@@ -4,6 +4,7 @@
     ViewData["Title"] = "Cobrar una cita";
     ViewData["Descripcion"] = "Busque la cita del cliente para registrar los servicios y cobrarla.";
     var seBusco = (bool)(ViewBag.SeBusco ?? false);
+    var citasFacturadas = ViewBag.CitasFacturadas as HashSet<int> ?? new HashSet<int>();
 }
 
 <div class="card mb-3">
@@ -92,17 +93,59 @@
                                 <td>
                                     @if (cita.Estado != "Cancelada")
                                     {
+                                        var yaFacturada = cita.IdCita.HasValue
+                                            && citasFacturadas.Contains(cita.IdCita.Value);
+
+                                        // Una cita solo se cobra el día en que se atiende
+                                        var esDeHoy = DateTime.TryParse(cita.Fecha, out var fechaCita)
+                                            && fechaCita.Date == DateTime.Today;
+
                                         <div class="btn-list flex-nowrap">
-                                            <a asp-action="Cobrar" asp-route-idCita="@cita.IdCita"
-                                               class="btn btn-sm btn-primary">
-                                                <i class="ti ti-cash me-1"></i>
-                                                Cobrar
-                                            </a>
-                                            <a asp-action="VerFactura" asp-route-idCita="@cita.IdCita"
-                                               class="btn btn-sm btn-outline-secondary">
-                                                <i class="ti ti-file-invoice me-1"></i>
-                                                Ver factura
-                                            </a>
+                                            @* Una cita ya cobrada no se puede volver a cobrar *@
+                                            @if (yaFacturada)
+                                            {
+                                                <span class="btn btn-sm btn-primary disabled"
+                                                      aria-disabled="true"
+                                                      title="Esta cita ya fue cobrada">
+                                                    <i class="ti ti-cash me-1"></i>
+                                                    Cobrar
+                                                </span>
+                                                <a asp-action="VerFactura" asp-route-idCita="@cita.IdCita"
+                                                   class="btn btn-sm btn-outline-secondary">
+                                                    <i class="ti ti-file-invoice me-1"></i>
+                                                    Ver factura
+                                                </a>
+                                            }
+                                            else if (!esDeHoy)
+                                            {
+                                                <span class="btn btn-sm btn-primary disabled"
+                                                      aria-disabled="true"
+                                                      title="Solo se cobran las citas del día de hoy">
+                                                    <i class="ti ti-cash me-1"></i>
+                                                    Cobrar
+                                                </span>
+                                                <span class="btn btn-sm btn-outline-secondary disabled"
+                                                      aria-disabled="true"
+                                                      title="Esta cita todavía no se ha cobrado">
+                                                    <i class="ti ti-file-invoice me-1"></i>
+                                                    Ver factura
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <a asp-action="Cobrar" asp-route-idCita="@cita.IdCita"
+                                                   class="btn btn-sm btn-primary">
+                                                    <i class="ti ti-cash me-1"></i>
+                                                    Cobrar
+                                                </a>
+                                                @* Todavía no hay factura que mostrar *@
+                                                <span class="btn btn-sm btn-outline-secondary disabled"
+                                                      aria-disabled="true"
+                                                      title="Esta cita todavía no se ha cobrado">
+                                                    <i class="ti ti-file-invoice me-1"></i>
+                                                    Ver factura
+                                                </span>
+                                            }
                                         </div>
                                     }
                                     else
